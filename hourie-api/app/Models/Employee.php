@@ -37,6 +37,16 @@ class Employee extends Model
         return $this->hasMany(EmployeeProjectAssignment::class)->latest('started_on')->latest('id');
     }
 
+    /** Every site the person works on now (an open assignment each); a person may work on several. */
+    public function currentProjectAssignments(): HasMany
+    {
+        return $this->hasMany(EmployeeProjectAssignment::class)
+            ->whereNull('ended_on')
+            ->orderBy('started_on')
+            ->orderBy('id');
+    }
+
+    /** The most recent open assignment, for screens that show a single site. */
     public function currentProjectAssignment(): HasOne
     {
         return $this->hasOne(EmployeeProjectAssignment::class)

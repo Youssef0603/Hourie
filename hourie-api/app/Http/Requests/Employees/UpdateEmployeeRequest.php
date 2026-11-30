@@ -34,6 +34,9 @@ class UpdateEmployeeRequest extends FormRequest
     /** @return array<string, ValidationRule|array<mixed>|string> */
     public function rules(): array
     {
+        $currentSiteIds = $this->route('employee') instanceof Employee
+            ? $this->route('employee')->currentProjectAssignments()->pluck('project_id')->all()
+            : [];
         /** @var Employee|null $employee */
         $employee = $this->route('employee');
         $hasAccess = $this->boolean('has_access', true);
@@ -53,10 +56,19 @@ class UpdateEmployeeRequest extends FormRequest
             'employment_date' => ['nullable', 'date_format:Y-m-d', 'before_or_equal:today'],
             'birth_date' => ['nullable', 'date_format:Y-m-d', 'before_or_equal:today'],
             'project_id' => ['sometimes', 'nullable', 'integer', Rule::exists('projects', 'id')->where('is_active', true)],
-            'company_location_id' => ['sometimes', 'nullable', 'integer', Rule::prohibitedIf(fn () => $this->filled('project_id')), Rule::exists('locations', 'id')->where(fn ($query) => $query->whereNull('project_id')->where('location_type', 'company_location')->where('is_active', true))],
+            'company_location_id' => ['sometimes', 'nullable', 'integer', Rule::prohibitedIf(fn () => $this->filled('project_id') || filled($this->input('sites'))), Rule::exists('locations', 'id')->where(fn ($query) => $query->whereNull('project_id')->where('location_type', 'company_location')->where('is_active', true))],
             'project_role' => ['nullable', 'required_with:project_id', 'string', 'max:255'],
             'assignment_started_on' => ['nullable', 'date_format:Y-m-d'],
             'assignment_ended_on' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:assignment_started_on'],
+            // Every site the person works on now; replaces the single project_id fields.
+            'sites' => ['sometimes', 'array', 'max:20'],
+            'sites.*.project_id' => ['required', 'integer', 'distinct', Rule::exists('projects', 'id')->where(fn ($query) => $query->where(
+                // A site that was closed since stays valid for the people already on it.
+                fn ($site) => $site->where('is_active', true)->orWhereIn('id', $currentSiteIds),
+            ))],
+            'sites.*.project_role' => ['required', 'string', 'max:255'],
+            'sites.*.started_on' => ['nullable', 'date_format:Y-m-d'],
+
             'has_access' => ['sometimes', 'boolean', Rule::when($isSelf, ['accepted'])],
             'username' => [
                 'nullable',

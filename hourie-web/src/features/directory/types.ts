@@ -63,6 +63,8 @@ export type Employee = {
   is_active: boolean
   equipment_in_custody_count: number
   current_project: { id: number; name: string } | null
+  /** Every site the person works on now; a person may work on several. */
+  current_projects?: Array<{ id: number; name: string; project_role: string; started_on: string | null }>
   current_company_location: { id: number; name: string } | null
   user: { id: number; username: string; email: string | null; role: UserRoleCode; is_active: boolean } | null
 }
@@ -94,11 +96,9 @@ export type CreateEmployeePayload = {
   passport_number: string | null
   employment_date: string | null
   birth_date: string | null
-  project_id: number | null
+  /** Every site the person works on now; a site left out is ended today. */
+  sites: Array<{ project_id: number; project_role: string; started_on: string | null }>
   company_location_id: number | null
-  project_role: string | null
-  assignment_started_on: string | null
-  assignment_ended_on: string | null
   create_account: boolean
   email: string | null
   role: UserRoleCode | null
@@ -113,11 +113,9 @@ export type UpdateEmployeePayload = {
   passport_number: string | null
   employment_date: string | null
   birth_date: string | null
-  project_id: number | null
+  /** Every site the person works on now; a site left out is ended today. */
+  sites: Array<{ project_id: number; project_role: string; started_on: string | null }>
   company_location_id: number | null
-  project_role: string | null
-  assignment_started_on: string | null
-  assignment_ended_on: string | null
   /** Off: the account is kept but can no longer log in. */
   has_access: boolean
   /** Only to rename an existing account; a new account gets one generated from the name. */

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { workplaceLabel, worksOnSite } from "../workplace";
 import { ClearFiltersButton } from "../../../shared/components/FilterDrawer";
 import { normalizeSearch } from "../../../shared/text";
 import { fr } from "../../../i18n/fr";
@@ -122,7 +123,7 @@ export function PeoplePage({
           : person.user === null)) &&
       (roleFilter === "" || person.user?.role === roleFilter) &&
       (jobTitleFilter === "" || person.job_title === jobTitleFilter) &&
-      (projectFilter === "" || String(person.current_project?.id) === projectFilter),
+      (projectFilter === "" || worksOnSite(person, projectFilter)),
   );
   const activeFilterCount = [accessFilter, roleFilter, jobTitleFilter, projectFilter].filter(
     Boolean,
@@ -305,7 +306,7 @@ export function PeoplePage({
                       </span>
                     </td>
                     <td>{catalogLabel(catalogs, "employee_job_title", person.job_title)}</td>
-                    <td>{person.current_project?.name ?? person.current_company_location?.name ?? fr.common.notAssigned}</td>
+                    <td>{workplaceLabel(person)}</td>
                     <td>{person.phone_number ?? fr.common.notAssigned}</td>
                     <td>
                       {formatDate(person.employment_date, { fallback: fr.common.notAssigned })}

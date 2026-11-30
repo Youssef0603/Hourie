@@ -25,14 +25,19 @@ class User extends Authenticatable
     }
 
     /**
-     * The site a Chef de chantier works on: his current assignment in
-     * Personnel. Null when he has none (he then sees no equipment).
+     * The sites a Chef de chantier works on: his current assignments in
+     * Personnel. Empty when he has none (he then sees no equipment).
+     *
+     * @return list<int>
      */
-    public function assignedProjectId(): ?int
+    public function assignedProjectIds(): array
     {
-        $projectId = $this->employee?->currentProjectAssignment?->project_id;
-
-        return $projectId === null ? null : (int) $projectId;
+        return $this->employee?->currentProjectAssignments()
+            ->pluck('project_id')
+            ->map(fn ($projectId): int => (int) $projectId)
+            ->unique()
+            ->values()
+            ->all() ?? [];
     }
 
     /** Whether this account may see and act on equipment of the given site. */
@@ -42,7 +47,22 @@ class User extends Authenticatable
             return true;
         }
 
-        return $projectId !== null && $projectId === $this->assignedProjectId();
+        return $projectId !== null && in_array($projectId, $this->assignedProjectIds(), true);
+    }
+
+    /**
+     * The sites this account is limited to, or null when it sees every site.
+     * A Chef de chantier with no site gets [-1], which matches nothing.
+     *
+     * @return list<int>|null
+     */
+    public function projectScope(): ?array
+    {
+        if (! $this->role->isSiteScoped()) {
+            return null;
+        }
+
+        return $this->assignedProjectIds() ?: [-1];
     }
 
     /**

@@ -36,8 +36,8 @@ export type AuthenticatedUser = {
     manage_users: boolean
     manage_manager_accounts: boolean
   }
-  /** Chef de chantier: the only site he works on (null id when none is assigned). */
-  site_scope: { id: number | null; name: string | null } | null
+  /** Chef de chantier: the sites he works on (empty when none is assigned); null for every other role. */
+  site_scope: Array<{ id: number; name: string }> | null
   /** Modules switched on for this deployment (FEATURE_* in the API's .env). */
   features: {
     subcontracts: boolean

@@ -16,8 +16,7 @@ class MaintenanceWarningController extends Controller
     {
         Gate::authorize('viewAny', Equipment::class);
 
-        $user = $request->user();
-        $result = $listMaintenanceWarnings->handle(projectId: $user->role->isSiteScoped() ? ($user->assignedProjectId() ?? -1) : null);
+        $result = $listMaintenanceWarnings->handle(projectIds: $request->user()->projectScope());
 
         return MaintenanceWarningResource::collection($result['warnings'])
             ->additional(['summary' => $result['summary']]);

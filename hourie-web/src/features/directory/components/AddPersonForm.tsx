@@ -9,6 +9,8 @@ import { catalogLabel, catalogOptions } from "../../equipment/catalogs";
 import type { CatalogOption, NamedReference } from "../../equipment/types";
 import { createEmployee } from "../api";
 import { generatedUsername } from "../username";
+import { SiteAssignmentsEditor } from "./SiteAssignmentsEditor";
+import { siteAssignmentsPayload, type SiteAssignmentDraft } from "../siteAssignments";
 
 type AddPersonFormProps = {
   canManageManagerAccounts: boolean;
@@ -31,11 +33,8 @@ export function AddPersonForm({
   const [passportNumber, setPassportNumber] = useState("");
   const [employmentDate, setEmploymentDate] = useState("");
   const [birthDate, setBirthDate] = useState("");
-  const [projectId, setProjectId] = useState("");
+  const [sites, setSites] = useState<SiteAssignmentDraft[]>([]);
   const [companyLocationId, setCompanyLocationId] = useState("");
-  const [projectRole, setProjectRole] = useState("");
-  const [assignmentStartedOn, setAssignmentStartedOn] = useState("");
-  const [assignmentEndedOn, setAssignmentEndedOn] = useState("");
   const [createAccount, setCreateAccount] = useState(false);
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<
@@ -67,11 +66,8 @@ export function AddPersonForm({
         passport_number: passportNumber.trim() || null,
         employment_date: employmentDate || null,
         birth_date: birthDate || null,
-        project_id: projectId ? Number(projectId) : null,
+        sites: siteAssignmentsPayload(sites),
         company_location_id: companyLocationId ? Number(companyLocationId) : null,
-        project_role: projectId ? projectRole.trim() : null,
-        assignment_started_on: projectId && assignmentStartedOn ? assignmentStartedOn : null,
-        assignment_ended_on: projectId && assignmentEndedOn ? assignmentEndedOn : null,
         create_account: createAccount,
         email: email.trim() || null,
         role: createAccount ? role : null,
@@ -173,21 +169,16 @@ export function AddPersonForm({
         </div>
       </section>
       <section className="people-form-section">
-        <h3>{operationPhrase("Affectation actuelle")} <small>{operationPhrase("(facultatif)")}</small></h3>
+        <h3>{operationPhrase("Chantiers actuels")} <small>{operationPhrase("(facultatif)")}</small></h3>
         <div className="people-form-fields">
-          <label>
-            <span>{operationPhrase("Chantier")}</span>
-            <SearchableSelect
-              ariaLabel={operationPhrase("Chantier")}
-              value={projectId}
-              onChange={(value) => {
-                setProjectId(value);
-                if (value) setCompanyLocationId("");
-              }}
-              placeholder={operationPhrase("Aucun chantier")}
-              options={projects.map((project) => ({ value: String(project.id), label: project.name }))}
-            />
-          </label>
+          <SiteAssignmentsEditor
+            rows={sites}
+            projects={projects}
+            onChange={(rows) => {
+              setSites(rows);
+              if (rows.length) setCompanyLocationId("");
+            }}
+          />
           <label>
             <span>{operationPhrase("Localisation interne")}</span>
             <SearchableSelect
@@ -195,26 +186,12 @@ export function AddPersonForm({
               value={companyLocationId}
               onChange={(value) => {
                 setCompanyLocationId(value);
-                if (value) setProjectId("");
+                if (value) setSites([]);
               }}
               placeholder={operationPhrase("Aucune localisation")}
               options={companyLocations.map((location) => ({ value: String(location.id), label: location.name }))}
             />
           </label>
-          {projectId && <>
-            <label>
-              <span>{operationPhrase("Fonction sur le chantier")}</span>
-              <input required value={projectRole} onChange={(event) => setProjectRole(event.target.value)} placeholder={operationPhrase("Ex. Ingénieur de chantier")} />
-            </label>
-            <label>
-              <span>{operationPhrase("Début de l’affectation")}</span>
-              <input type="date" value={assignmentStartedOn} onChange={(event) => setAssignmentStartedOn(event.target.value)} />
-            </label>
-            <label>
-              <span>{operationPhrase("Fin de l’affectation")}</span>
-              <input type="date" min={assignmentStartedOn || undefined} value={assignmentEndedOn} onChange={(event) => setAssignmentEndedOn(event.target.value)} />
-            </label>
-          </>}
         </div>
       </section>
       <section

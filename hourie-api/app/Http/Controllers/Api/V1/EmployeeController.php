@@ -53,7 +53,7 @@ class EmployeeController extends Controller
             ->when($request->filled('role'), fn ($query) => $query->whereHas('user', fn ($user) => $user->where('role', $request->string('role')->toString())))
             ->when($request->filled('job_title'), fn ($query) => $query->where('job_title', $request->string('job_title')->toString()))
             ->when($request->filled('project_id'), fn ($query) => $query->whereHas(
-                'currentProjectAssignment',
+                'currentProjectAssignments',
                 fn ($assignment) => $assignment->where('project_id', $request->integer('project_id')),
             ))
             ->when($request->filled('company_location_id'), fn ($query) => $query->where(
@@ -63,6 +63,7 @@ class EmployeeController extends Controller
             ->with([
                 'user:id,username,email,role,is_active',
                 'currentProjectAssignment.project:id,name',
+                'currentProjectAssignments.project:id,name',
                 'companyLocation:id,name',
             ])
             ->orderBy('name')
@@ -116,7 +117,9 @@ class EmployeeController extends Controller
                 'is_active' => true,
             ]);
 
-            if (filled($data['project_id'] ?? null)) {
+            if (array_key_exists('sites', $data)) {
+                $this->syncSites($employee, $data['sites']);
+            } elseif (filled($data['project_id'] ?? null)) {
                 $employee->projectAssignments()->create([
                     'project_id' => $data['project_id'],
                     'project_role' => $data['project_role'],
@@ -131,6 +134,7 @@ class EmployeeController extends Controller
         $employee->load([
             'user:id,username,email,role,is_active',
             'currentProjectAssignment.project:id,name',
+            'currentProjectAssignments.project:id,name',
             'companyLocation:id,name',
             'projectAssignments.project:id,name,is_active',
         ])->loadCount('equipmentInCustody');
@@ -143,6 +147,7 @@ class EmployeeController extends Controller
         $employee->load([
             'user:id,username,email,role,is_active',
             'currentProjectAssignment.project:id,name',
+            'currentProjectAssignments.project:id,name',
             'companyLocation:id,name',
             'responsibleProjects:id,name,responsible_employee_id,is_active',
             'projectAssignments.project:id,name,is_active',
@@ -190,7 +195,7 @@ class EmployeeController extends Controller
                 $employeeData['company_location_id'] = $data['company_location_id'];
             }
 
-            if (filled($data['project_id'] ?? null)) {
+            if (filled($data['project_id'] ?? null) || filled($data['sites'] ?? null)) {
                 $employeeData['company_location_id'] = null;
             }
 
@@ -306,9 +311,38 @@ class EmployeeController extends Controller
         return $username;
     }
 
+    /**
+     * Makes the person's open assignments match the given sites: a site no
+     * longer listed is ended today (it stays in the history), a new one is
+     * opened, and a kept one gets its role and start date updated.
+     *
+     * @param  list<array{project_id: int, project_role: string, started_on?: string|null}>  $sites
+     */
+    private function syncSites(Employee $employee, array $sites): void
+    {
+        $open = $employee->projectAssignments()->whereNull('ended_on')->get()->keyBy('project_id');
+        $wanted = collect($sites)->keyBy(fn (array $site): int => (int) $site['project_id']);
+
+        $open->except($wanted->keys()->all())->each->update(['ended_on' => today()]);
+
+        foreach ($wanted as $projectId => $site) {
+            $values = ['project_role' => $site['project_role'], 'started_on' => $site['started_on'] ?? null];
+            $current = $open->get($projectId);
+            $current !== null
+                ? $current->update($values)
+                : $employee->projectAssignments()->create(['project_id' => $projectId, ...$values]);
+        }
+    }
+
     /** @param array<string, mixed> $data */
     private function syncProjectAssignment(Employee $employee, array $data): void
     {
+        if (array_key_exists('sites', $data)) {
+            $this->syncSites($employee, $data['sites']);
+
+            return;
+        }
+
         if (! array_key_exists('project_id', $data)) {
             return;
         }

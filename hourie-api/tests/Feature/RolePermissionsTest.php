@@ -52,7 +52,7 @@ it('shows a Chef de chantier only the equipment of his own site', function () {
         ->assertOk()
         ->assertJsonCount(1, 'data.projects')
         ->assertJsonPath('data.projects.0.id', $this->bassam->id);
-    $this->getJson('/api/v1/auth/user')->assertJsonPath('data.site_scope.id', $this->bassam->id);
+    $this->getJson('/api/v1/auth/user')->assertJsonPath('data.site_scope.0.id', $this->bassam->id);
 });
 
 it('lets a Chef de chantier maintain his site equipment but not move it, delete it or touch another site', function () {
@@ -105,4 +105,46 @@ it('lets the Acheteur manage purchase orders but not equipment', function () {
         ->assertJsonPath('data.site_scope', null);
     $this->postJson("/api/v1/equipment/{$this->onAbidjan->id}/maintenances", maintenancePayload())->assertForbidden();
     $this->getJson('/api/v1/purchase-orders')->assertOk();
+});
+
+it('lets a Chef de chantier on two sites reach the equipment of both', function () {
+    $chef = accountFor(UserRole::SiteManager, $this->bassam);
+    EmployeeProjectAssignment::query()->create(['employee_id' => $chef->employee->id, 'project_id' => $this->abidjan->id, 'project_role' => 'site_manager', 'started_on' => '2026-02-01']);
+
+    $this->actingAs($chef, 'web')->getJson('/api/v1/equipment')->assertOk()->assertJsonCount(2, 'data');
+    $this->getJson("/api/v1/equipment/{$this->onAbidjan->id}")->assertOk();
+    $this->getJson('/api/v1/auth/user')->assertJsonCount(2, 'data.site_scope');
+});
+
+it('keeps several current sites for one person and ends only the removed one', function () {
+    $manager = User::factory()->create(['role' => UserRole::Manager]);
+    $person = Employee::factory()->create(['name' => 'Zein DAWI']);
+    $third = Project::factory()->create(['name' => 'BX']);
+
+    $this->actingAs($manager, 'web')->patchJson("/api/v1/employees/{$person->id}", ['name' => 'Zein DAWI', 'sites' => [
+        ['project_id' => $this->bassam->id, 'project_role' => 'Chef de projet', 'started_on' => '2026-01-01'],
+        ['project_id' => $this->abidjan->id, 'project_role' => 'Chef de projet'],
+        ['project_id' => $third->id, 'project_role' => 'Chef de projet'],
+    ]])->assertOk()->assertJsonCount(3, 'data.current_projects');
+
+    $this->patchJson("/api/v1/employees/{$person->id}", ['name' => 'Zein DAWI', 'sites' => [
+        ['project_id' => $this->bassam->id, 'project_role' => 'Chef de projet', 'started_on' => '2026-01-01'],
+        ['project_id' => $third->id, 'project_role' => 'Directeur de travaux'],
+    ]])->assertOk()
+        ->assertJsonCount(2, 'data.current_projects')
+        ->assertJsonFragment(['name' => 'BX', 'project_role' => 'Directeur de travaux']);
+
+    $ended = EmployeeProjectAssignment::query()->where('employee_id', $person->id)->where('project_id', $this->abidjan->id)->first();
+    expect($ended->ended_on?->toDateString())->toBe(today()->toDateString());
+    $this->getJson('/api/v1/employees?project_id='.$third->id)->assertJsonPath('data.0.id', $person->id);
+});
+
+it('refuses the same site twice for one person', function () {
+    $manager = User::factory()->create(['role' => UserRole::Manager]);
+    $person = Employee::factory()->create();
+
+    $this->actingAs($manager, 'web')->patchJson("/api/v1/employees/{$person->id}", ['name' => $person->name, 'sites' => [
+        ['project_id' => $this->bassam->id, 'project_role' => 'A'],
+        ['project_id' => $this->bassam->id, 'project_role' => 'B'],
+    ]])->assertUnprocessable()->assertJsonValidationErrors('sites.0.project_id');
 });

@@ -1,4 +1,6 @@
 import { fr } from "../../../i18n/fr";
+import { workplaceLabel } from "../workplace";
+import "./site-assignments.css";
 import { DetailIconButton } from "../../../shared/components/DetailIconButton";
 import { operationPhrase } from "../../../i18n/operations";
 import { formatDate } from "../../../shared/format";
@@ -40,11 +42,7 @@ export function PersonDetail({
   onOpenInsurance?: (policyId: number) => void;
 }) {
   const assignments = person.project_assignments ?? [];
-  const currentAssignment = assignments.find(
-    (assignment) =>
-      assignment.ended_on === null &&
-      assignment.project.id === person.current_project?.id,
-  ) ?? assignments.find((assignment) => assignment.ended_on === null);
+  const openAssignments = assignments.filter((assignment) => assignment.ended_on === null);
 
   return (
     <div className="person-detail">
@@ -101,12 +99,28 @@ export function PersonDetail({
           </div>
           <div>
             <dt>{fr.directory.workplace}</dt>
-            <dd>{person.current_project?.name ?? person.current_company_location?.name ?? fr.common.notAssigned}</dd>
+            {openAssignments.length > 1 ? (
+              <dd>
+                <ul className="person-current-sites">
+                  {openAssignments.map((assignment) => (
+                    <li key={assignment.id}>
+                      <strong>{assignment.project.name}</strong>
+                      <small>
+                        {assignment.project_role}
+                        {assignment.started_on ? ` · ${operationPhrase("depuis")} ${date(assignment.started_on)}` : ""}
+                      </small>
+                    </li>
+                  ))}
+                </ul>
+              </dd>
+            ) : (
+              <dd>{workplaceLabel(person)}</dd>
+            )}
           </div>
-          {currentAssignment?.started_on && (
+          {openAssignments.length === 1 && openAssignments[0].started_on && (
             <div>
               <dt>{operationPhrase("Affecté depuis")}</dt>
-              <dd>{date(currentAssignment.started_on)}</dd>
+              <dd>{date(openAssignments[0].started_on)}</dd>
             </div>
           )}
         </dl>

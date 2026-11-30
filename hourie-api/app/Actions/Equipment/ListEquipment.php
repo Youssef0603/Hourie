@@ -111,6 +111,7 @@ class ListEquipment
             })
             ->when($filters['condition'] ?? null, fn (Builder $query, string $condition) => $query->where('condition', $condition))
             ->when($filters['usage_status'] ?? null, fn (Builder $query, string $usageStatus) => $query->where('usage_status', $usageStatus))
+            ->when($filters['project_ids'] ?? null, fn (Builder $query, array $projectIds) => $query->whereHas('currentProjectAssignment', fn (Builder $assignment) => $assignment->whereIn('project_id', $projectIds)))
             ->when($filters['project_id'] ?? null, function (Builder $query, int $projectId): void {
                 $query->whereHas('currentProjectAssignment', fn (Builder $query) => $query->where('project_id', $projectId));
             })

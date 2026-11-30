@@ -9,6 +9,8 @@ import { ToggleSwitch } from "../../../shared/components/ToggleSwitch";
 import { catalogLabel, catalogOptions } from "../../equipment/catalogs";
 import type { CatalogOption, NamedReference } from "../../equipment/types";
 import { updateEmployee } from "../api";
+import { SiteAssignmentsEditor } from "./SiteAssignmentsEditor";
+import { siteAssignmentsPayload, type SiteAssignmentDraft } from "../siteAssignments";
 import { generatedUsername } from "../username";
 import type { EmployeeDetails } from "../types";
 
@@ -46,12 +48,23 @@ export function EditPersonForm({
     person.employment_date ?? "",
   );
   const [birthDate, setBirthDate] = useState(person.birth_date ?? "");
-  const currentAssignment = person.project_assignments.find((assignment) => assignment.ended_on === null);
-  const [projectId, setProjectId] = useState(currentAssignment ? String(currentAssignment.project.id) : "");
+  const openAssignments = person.project_assignments.filter((assignment) => assignment.ended_on === null);
+  const [sites, setSites] = useState<SiteAssignmentDraft[]>(() =>
+    openAssignments.map((assignment) => ({
+      key: `assignment-${assignment.id}`,
+      project_id: String(assignment.project.id),
+      project_role: assignment.project_role,
+      started_on: assignment.started_on ?? "",
+    })),
+  );
+  // A closed site the person is still on stays selectable for him.
+  const siteOptions = [
+    ...openAssignments
+      .filter((assignment) => !projects.some((project) => project.id === assignment.project.id))
+      .map((assignment) => assignment.project),
+    ...projects,
+  ];
   const [companyLocationId, setCompanyLocationId] = useState(person.current_company_location ? String(person.current_company_location.id) : "");
-  const [projectRole, setProjectRole] = useState(currentAssignment?.project_role ?? "");
-  const [assignmentStartedOn, setAssignmentStartedOn] = useState(currentAssignment?.started_on ?? "");
-  const [assignmentEndedOn, setAssignmentEndedOn] = useState(currentAssignment?.ended_on ?? "");
   const [hasAccess, setHasAccess] = useState(person.user?.is_active ?? false);
   const [email, setEmail] = useState(person.email ?? "");
   const [role, setRole] = useState<
@@ -85,11 +98,8 @@ export function EditPersonForm({
           passport_number: passportNumber.trim() || null,
           employment_date: employmentDate || null,
           birth_date: birthDate || null,
-          project_id: projectId ? Number(projectId) : null,
+          sites: siteAssignmentsPayload(sites),
           company_location_id: companyLocationId ? Number(companyLocationId) : null,
-          project_role: projectId ? projectRole.trim() : null,
-          assignment_started_on: projectId && assignmentStartedOn ? assignmentStartedOn : null,
-          assignment_ended_on: projectId && assignmentEndedOn ? assignmentEndedOn : null,
           has_access: hasAccess,
           email: email.trim() || null,
           role,
@@ -197,26 +207,16 @@ export function EditPersonForm({
         </div>
       </section>
       <section className="people-form-section">
-        <h3>{operationPhrase("Affectation actuelle")} <small>{operationPhrase("(facultatif)")}</small></h3>
+        <h3>{operationPhrase("Chantiers actuels")} <small>{operationPhrase("(facultatif)")}</small></h3>
         <div className="people-form-fields">
-          <label>
-            <span>{operationPhrase("Chantier actuel")}</span>
-            <SearchableSelect
-              ariaLabel={operationPhrase("Chantier actuel")}
-              value={projectId}
-              onChange={(value) => {
-                setProjectId(value);
-                if (value) setCompanyLocationId("");
-              }}
-              placeholder={operationPhrase("Aucun chantier")}
-              options={[
-                ...(currentAssignment && !projects.some((project) => project.id === currentAssignment.project.id)
-                  ? [{ value: String(currentAssignment.project.id), label: currentAssignment.project.name }]
-                  : []),
-                ...projects.map((project) => ({ value: String(project.id), label: project.name })),
-              ]}
-            />
-          </label>
+          <SiteAssignmentsEditor
+            rows={sites}
+            projects={siteOptions}
+            onChange={(rows) => {
+              setSites(rows);
+              if (rows.length) setCompanyLocationId("");
+            }}
+          />
           <label>
             <span>{operationPhrase("Localisation interne")}</span>
             <SearchableSelect
@@ -224,26 +224,12 @@ export function EditPersonForm({
               value={companyLocationId}
               onChange={(value) => {
                 setCompanyLocationId(value);
-                if (value) setProjectId("");
+                if (value) setSites([]);
               }}
               placeholder={operationPhrase("Aucune localisation")}
               options={companyLocations.map((location) => ({ value: String(location.id), label: location.name }))}
             />
           </label>
-          {projectId && <>
-            <label>
-              <span>{operationPhrase("Fonction sur le chantier")}</span>
-              <input required value={projectRole} onChange={(event) => setProjectRole(event.target.value)} />
-            </label>
-            <label>
-              <span>{operationPhrase("Début de l’affectation")}</span>
-              <input type="date" value={assignmentStartedOn} onChange={(event) => setAssignmentStartedOn(event.target.value)} />
-            </label>
-            <label>
-              <span>{operationPhrase("Fin de l’affectation")}</span>
-              <input type="date" min={assignmentStartedOn || undefined} value={assignmentEndedOn} onChange={(event) => setAssignmentEndedOn(event.target.value)} />
-            </label>
-          </>}
         </div>
       </section>
       <section className="people-form-section account-access-section">

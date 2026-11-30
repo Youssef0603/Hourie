@@ -40,6 +40,13 @@ class EmployeeResource extends JsonResource
                 'id' => $this->currentProjectAssignment->project->id,
                 'name' => $this->currentProjectAssignment->project->name,
             ]),
+            // Every site the person works on now (a person may work on several).
+            'current_projects' => $this->whenLoaded('currentProjectAssignments', fn () => $this->currentProjectAssignments->map(fn ($assignment) => [
+                'id' => $assignment->project->id,
+                'name' => $assignment->project->name,
+                'project_role' => $assignment->project_role,
+                'started_on' => $assignment->started_on?->format('Y-m-d'),
+            ])->values()),
             'current_company_location' => $this->whenLoaded('companyLocation', fn () => $this->companyLocation === null ? null : [
                 'id' => $this->companyLocation->id,
                 'name' => $this->companyLocation->name,

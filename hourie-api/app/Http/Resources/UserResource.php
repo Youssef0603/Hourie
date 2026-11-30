@@ -40,7 +40,7 @@ class UserResource extends JsonResource
                 'manage_users' => $this->role->canManageUsers(),
                 'manage_manager_accounts' => $this->role->canManageManagerAccounts(),
             ],
-            // A Chef de chantier works on one site only: the app shows just its equipment.
+            // A Chef de chantier works on his own sites only: the app shows just their equipment.
             'site_scope' => $this->role->isSiteScoped() ? $this->siteScope() : null,
             'features' => [
                 'subcontracts' => (bool) config('hourie-features.subcontracts'),
@@ -48,14 +48,14 @@ class UserResource extends JsonResource
         ];
     }
 
-    /** @return array{id: int|null, name: string|null} */
+    /** @return list<array{id: int, name: string}> */
     private function siteScope(): array
     {
-        $projectId = $this->resource->assignedProjectId();
-
-        return [
-            'id' => $projectId,
-            'name' => $projectId === null ? null : Project::query()->whereKey($projectId)->value('name'),
-        ];
+        return Project::query()
+            ->whereKey($this->resource->assignedProjectIds())
+            ->orderBy('name')
+            ->get(['id', 'name'])
+            ->map(fn (Project $project): array => ['id' => $project->id, 'name' => $project->name])
+            ->all();
     }
 }
