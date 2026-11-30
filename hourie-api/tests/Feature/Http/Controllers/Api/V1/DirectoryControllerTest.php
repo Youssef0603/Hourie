@@ -2,6 +2,7 @@
 
 use App\Enums\UserRole;
 use App\Models\Employee;
+use App\Models\EmployeeProjectAssignment;
 use App\Models\Equipment;
 use App\Models\EquipmentProjectAssignment;
 use App\Models\Location;
@@ -603,6 +604,24 @@ it('allows CMS managers to remove a site without deleting its generators', funct
         'actor_user_id' => $cmsManager->id,
         'action' => 'archived',
     ]);
+});
+
+it('takes the staff off a site and clears its responsable when the site is removed', function () {
+    $cmsManager = User::factory()->create(['role' => UserRole::CmsManager]);
+    $responsable = Employee::factory()->create();
+    $site = Project::factory()->create(['responsible_employee_id' => $responsable->id]);
+    $otherSite = Project::factory()->create();
+    $worker = Employee::factory()->create();
+    $onSite = EmployeeProjectAssignment::query()->create(['employee_id' => $worker->id, 'project_id' => $site->id, 'project_role' => 'Chef de chantier', 'started_on' => '2026-01-05']);
+    $elsewhere = EmployeeProjectAssignment::query()->create(['employee_id' => $worker->id, 'project_id' => $otherSite->id, 'project_role' => 'Chef de chantier', 'started_on' => '2026-01-05']);
+
+    $this->actingAs($cmsManager, 'web')
+        ->deleteJson("/api/v1/sites/{$site->id}")
+        ->assertNoContent();
+
+    expect($site->fresh()->responsible_employee_id)->toBeNull();
+    expect($onSite->fresh()->ended_on?->toDateString())->toBe(today()->toDateString());
+    expect($elsewhere->fresh()->ended_on)->toBeNull();
 });
 
 it('allows a site name to be reused after the prior site was archived', function () {

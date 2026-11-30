@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Sites\StoreSiteRequest;
 use App\Http\Requests\Sites\UpdateSiteRequest;
 use App\Http\Resources\Equipment\EquipmentSummaryResource;
+use App\Models\EmployeeProjectAssignment;
 use App\Models\Equipment;
 use App\Models\Location;
 use App\Models\Project;
@@ -219,14 +220,18 @@ class SiteController extends Controller
                 ->update(['current_location_id' => null]);
             $site->equipmentAssignments()->whereNull('ended_at')->update(['ended_at' => now()]);
             $site->locations()->update(['is_active' => false]);
-            $site->update(['is_active' => false]);
+            EmployeeProjectAssignment::query()
+                ->where('project_id', $site->id)
+                ->whereNull('ended_on')
+                ->update(['ended_on' => today()]);
+            $site->update(['is_active' => false, 'responsible_employee_id' => null]);
 
             ProjectChange::query()->create([
                 'project_id' => $site->id,
                 'actor_user_id' => $request->user()->id,
                 'action' => 'archived',
                 'previous_values' => $previousValues,
-                'new_values' => ['is_active' => false],
+                'new_values' => ['is_active' => false, 'responsible_employee_id' => null],
                 'occurred_at' => now(),
             ]);
         });

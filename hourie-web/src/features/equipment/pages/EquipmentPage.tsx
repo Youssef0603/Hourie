@@ -24,7 +24,7 @@ import {
 import { advancedFilterKeys, initialFilters } from "../filters";
 import { filterableLocationOptions } from "../locationLabel";
 import { SiteEditForm } from "../../directory/components/SiteEditForm";
-import { deleteSite, getSite } from "../../directory/api";
+import { getSite } from "../../directory/api";
 import type { Site } from "../../directory/types";
 import { fr, type Language } from "../../../i18n/fr";
 import { operationPhrase } from "../../../i18n/operations";
@@ -614,18 +614,6 @@ export function EquipmentPage({
     navigate(`/people/sites/${site.id}`);
   }
 
-  function closeSiteInventory() {
-    setShowHistory(null);
-    setShowEditSite(false);
-    setSiteContext(null);
-    setSearch("");
-    setIsLoading(true);
-    setResult(null);
-    // Always create a new filter object. Reusing `initialFilters` can make
-    // React skip the state change, leaving `isLoading` stuck without a request.
-    setFilters({ ...initialFilters, category: "generator" });
-  }
-
   async function removeSelectedEquipment() {
     if (
       !selected ||
@@ -641,19 +629,6 @@ export function EquipmentPage({
       await deleteEquipment(selected.id);
       closeEquipment();
       refreshInventory();
-    } catch {
-      setError(fr.common.deleteError);
-    }
-  }
-
-  async function removeCurrentSite() {
-    if (!siteContext || !window.confirm(fr.directory.deleteSiteConfirmation))
-      return;
-
-    try {
-      await deleteSite(siteContext.id);
-      closeSiteInventory();
-      navigate("/sites", true);
     } catch {
       setError(fr.common.deleteError);
     }
@@ -762,16 +737,6 @@ export function EquipmentPage({
                   >
                     <ActionIcon name="edit" />
                     <span>{fr.common.edit}</span>
-                  </button>
-                )}
-                {isSiteView && user.permissions.manage_sites && (
-                  <button
-                    className="danger-button"
-                    type="button"
-                    onClick={removeCurrentSite}
-                  >
-                    <ActionIcon name="delete" />
-                    <span>{fr.directory.deleteSite}</span>
                   </button>
                 )}
                 {!isSiteView && user.permissions.create_equipment && (

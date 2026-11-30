@@ -2,7 +2,7 @@ import { useCallback, useState, type FormEvent } from 'react'
 import { DetailIconButton } from '../../../shared/components/DetailIconButton'
 import { fr } from '../../../i18n/fr'
 import { operationPhrase } from '../../../i18n/operations'
-import { createSite, getSite, getSites } from '../api'
+import { createSite, deleteSite, getSite, getSites } from '../api'
 import type { ProjectStatus, Site, SiteDetails } from '../types'
 import { ActionIcon } from '../../../shared/components/ActionIcon'
 import { NavigationIcon } from '../../../shared/components/NavigationIcon'
@@ -128,6 +128,18 @@ export function SitesPage({ canAdd, onOpenSite, onOpenInsurance, onOpenBonds, on
     : sites
   const siteEditFormId = selectedSite ? `site-edit-form-${selectedSite.id}` : 'site-edit-form'
 
+  async function removeSite(site: SiteDetails) {
+    if (!window.confirm(fr.directory.deleteSiteConfirmation)) return
+    setDetailsError(null)
+    try {
+      await deleteSite(site.id)
+      setSelectedSite(null)
+      refreshSites()
+    } catch {
+      setDetailsError(fr.common.deleteError)
+    }
+  }
+
   return (
     <main className="directory-page">
       <DirectoryHeading title={fr.directory.sites} subtitle={fr.directory.sitesSubtitle} canAdd={false} showForm={showForm} onToggle={() => setShowForm((value) => !value)} addLabel={fr.directory.addSite} />
@@ -172,6 +184,15 @@ export function SitesPage({ canAdd, onOpenSite, onOpenInsurance, onOpenBonds, on
             {detailsError && <div className="form-alert" role="alert">{detailsError}</div>}
             {canAdd && <div className="detail-primary-actions site-detail-toolbar">
               <DetailIconButton icon="edit" label={fr.directory.editThisSite} onClick={() => setIsEditingSite(true)} />
+              <button
+                className="danger-button detail-delete-button"
+                type="button"
+                onClick={() => void removeSite(selectedSite)}
+                aria-label={fr.directory.deleteSite}
+                title={fr.directory.deleteSite}
+              >
+                <ActionIcon name="delete" />
+              </button>
             </div>}
             <section className="site-detail-section">
               <h3><ActionIcon name="identification" />{operationPhrase('Informations principales')}</h3>
@@ -186,26 +207,27 @@ export function SitesPage({ canAdd, onOpenSite, onOpenInsurance, onOpenBonds, on
             <section className="site-detail-section site-related-section">
               <h3><ActionIcon name="transfer" />{fr.directory.relatedItems}</h3>
               <div className="site-related-links">
-                <article>
-                  <NavigationIcon name="generators" />
-                  <div><strong>{fr.directory.viewAssets}</strong><span>{fr.directory.assetCount(selectedSite.active_equipment_count)}</span></div>
-                  <button type="button" onClick={() => onOpenSite?.(selectedSite)}>{fr.common.view}<ActionIcon name="expand" /></button>
-                </article>
-                <article>
-                  <ActionIcon name="people" />
-                  <div><strong>{fr.navigation.people}</strong><span>{fr.directory.sitePeopleDescription}</span></div>
-                  <button type="button" onClick={() => onOpenPeople?.(selectedSite)}>{fr.common.view}<ActionIcon name="expand" /></button>
-                </article>
-                <article>
-                  <ActionIcon name="invoice" />
-                  <div><strong>{fr.directory.viewInsurance}</strong><span>{fr.directory.siteInsuranceDescription}</span></div>
-                  <button type="button" onClick={() => onOpenInsurance?.(selectedSite)}>{fr.common.view}<ActionIcon name="expand" /></button>
-                </article>
-                <article>
-                  <NavigationIcon name="bonds" />
-                  <div><strong>{fr.navigation.bonds}</strong><span>{fr.directory.siteBondsDescription}</span></div>
-                  <button type="button" onClick={() => onOpenBonds?.(selectedSite)}>{fr.common.view}<ActionIcon name="expand" /></button>
-                </article>
+                {[
+                  { key: 'assets', icon: <NavigationIcon name="generators" />, title: fr.directory.viewAssets, description: fr.directory.assetCount(selectedSite.active_equipment_count), open: onOpenSite },
+                  { key: 'people', icon: <ActionIcon name="people" />, title: fr.navigation.people, description: fr.directory.sitePeopleDescription, open: onOpenPeople },
+                  { key: 'insurance', icon: <ActionIcon name="invoice" />, title: fr.directory.viewInsurance, description: fr.directory.siteInsuranceDescription, open: onOpenInsurance },
+                  { key: 'bonds', icon: <NavigationIcon name="bonds" />, title: fr.navigation.bonds, description: fr.directory.siteBondsDescription, open: onOpenBonds },
+                ].map((link) => (
+                  <button
+                    key={link.key}
+                    type="button"
+                    className={`site-related-card site-related-card-${link.key}`}
+                    aria-label={`${fr.common.view} — ${link.title}`}
+                    onClick={() => link.open?.(selectedSite)}
+                  >
+                    <span className="site-related-card-icon">{link.icon}</span>
+                    <span className="site-related-card-copy">
+                      <strong>{link.title}</strong>
+                      <small>{link.description}</small>
+                    </span>
+                    <span className="site-related-card-arrow"><ActionIcon name="expand" /></span>
+                  </button>
+                ))}
               </div>
             </section>
             <section className="site-detail-section">
