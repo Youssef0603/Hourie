@@ -86,6 +86,7 @@ class EquipmentResource extends JsonResource
                 'source' => $policy->source,
                 'starts_on' => $policy->starts_on?->format('Y-m-d'),
                 'ends_on' => $policy->ends_on?->format('Y-m-d'),
+                'cancelled_on' => $policy->cancelled_on?->format('Y-m-d'),
                 'total_amount' => $policy->total_amount,
                 'documents' => $policy->documents->map(fn ($document) => [
                     'id' => $document->id,

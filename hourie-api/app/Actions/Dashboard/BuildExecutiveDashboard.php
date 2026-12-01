@@ -93,6 +93,7 @@ class BuildExecutiveDashboard
     private function deadlines(CarbonImmutable $today): Collection
     {
         $insurance = InsurancePolicy::query()
+            ->open()
             ->whereNotNull('ends_on')
             ->whereDate('ends_on', '<=', $today->addDays(self::ADMINISTRATIVE_HORIZON_DAYS))
             ->get(['id', 'policy_number', 'ends_on'])
@@ -106,6 +107,7 @@ class BuildExecutiveDashboard
             ));
 
         $bonds = Bond::query()
+            ->open()
             ->whereNotNull('expires_on')
             ->whereDate('expires_on', '<=', $today->addDays(self::ADMINISTRATIVE_HORIZON_DAYS))
             ->with('project:id,name')

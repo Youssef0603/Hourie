@@ -1,4 +1,5 @@
-export type BondStatus = 'active' | 'soon' | 'expired'
+/** "closed": released by the bank, no longer followed. */
+export type BondStatus = 'active' | 'soon' | 'expired' | 'closed'
 export type BondType = 'advance_payment' | 'performance' | 'retention' | 'eshs'
 
 export type BondDocument = {
@@ -20,6 +21,8 @@ export type Bond = {
   currency: string
   issued_on: string | null
   expires_on: string | null
+  released_on?: string | null
+  closing_note?: string | null
   notes: string | null
   project: BondSite
   location: Pick<PhysicalLocation, 'id' | 'name'> | null

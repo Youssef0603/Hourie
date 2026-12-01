@@ -55,6 +55,8 @@ return [
     'uploaded' => 'Le téléversement du fichier :attribute a échoué. Vérifiez qu’il ne dépasse pas 10 Mo.',
 
     'admission_already_cleared' => 'Cette admission est déjà clôturée.',
+    'bond_already_released' => 'Cette caution est déjà libérée.',
+    'policy_already_cancelled' => 'Cette police est déjà résiliée.',
     'admission_closed_no_document' => 'Une admission clôturée ne peut plus recevoir de nouvel AT.',
     'admission_document_before_entry' => 'La date de l’AT doit être postérieure ou égale à la date d’entrée.',
     'vehicle_documents_cars_only' => 'Les documents du véhicule sont disponibles uniquement pour les voitures.',

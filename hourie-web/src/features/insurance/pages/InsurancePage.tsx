@@ -55,7 +55,7 @@ export function InsurancePage({
     initialSiteId ? "trc_rc" : "all",
   );
   const [search, setSearch] = useState("");
-  const [status, setStatus] = useState<"all" | "active" | "soon" | "expired">(
+  const [status, setStatus] = useState<"all" | "active" | "soon" | "expired" | "closed">(
     "all",
   );
   const [projectId, setProjectId] = useState(
@@ -341,6 +341,12 @@ export function InsurancePage({
           }}
           onRenew={() => setRenewingPolicy(selected)}
           readOnly={!canManage}
+          onChanged={(policy) => {
+            setPolicies((current) =>
+              current.map((item) => (item.id === policy.id ? policy : item)),
+            );
+            setSelected(policy);
+          }}
           onDocumentsChanged={(documents) => {
             setSelected((current) => current ? { ...current, documents } : current);
             setPolicies((current) =>

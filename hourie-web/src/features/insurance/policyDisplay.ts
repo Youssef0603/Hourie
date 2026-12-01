@@ -26,7 +26,11 @@ export function formatInsuranceDate(date: string | null) {
   return formatDate(date, { fallback: operationsText().insurance.toComplete })
 }
 
-export function insurancePolicyStatus(policy: InsurancePolicy): ExpiryStatus {
+/** "closed": cancelled before its end, no longer followed. */
+export type InsurancePolicyStatus = ExpiryStatus | 'closed'
+
+export function insurancePolicyStatus(policy: InsurancePolicy): InsurancePolicyStatus {
+  if (policy.cancelled_on) return 'closed'
   return expiryStatus(policy.ends_on)
 }
 

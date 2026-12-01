@@ -31,7 +31,8 @@ export function InsuranceHistory({ policy }: { policy: Policy }) {
     return () => {
       active = false;
     };
-  }, [policy.id]);
+    // Reloads after a renewal, a cancellation or a reopening too.
+  }, [policy]);
 
   return (
     <details id={`insurance-history-${policy.id}`} className="detail-section">
@@ -52,6 +53,8 @@ export function InsuranceHistory({ policy }: { policy: Policy }) {
             updated: operationPhrase("Police modifiée"),
             document_added: operationPhrase("Document ajouté"),
             document_deleted: operationPhrase("Document supprimé"),
+            cancelled: operationPhrase("Police résiliée"),
+            reopened: operationPhrase("Police rouverte"),
           }}
           emptyDescription={operationPhrase("Les modifications de cette police apparaîtront ici.")}
         />

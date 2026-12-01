@@ -3,12 +3,13 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['insurance_type', 'policy_number', 'starts_on', 'ends_on', 'net_premium', 'accessories_amount', 'tax_amount', 'policy_cost', 'total_amount', 'coverage_amount', 'invoice_number', 'territory', 'insured_situation', 'project_id', 'location_id', 'source', 'notes', 'created_by_user_id'])]
+#[Fillable(['insurance_type', 'policy_number', 'starts_on', 'ends_on', 'cancelled_on', 'closing_note', 'net_premium', 'accessories_amount', 'tax_amount', 'policy_cost', 'total_amount', 'coverage_amount', 'invoice_number', 'territory', 'insured_situation', 'project_id', 'location_id', 'source', 'notes', 'created_by_user_id'])]
 class InsurancePolicy extends Model
 {
     public const TYPES = ['trc_rc', 'individual_accident', 'group_health', 'equipment'];
@@ -53,10 +54,16 @@ class InsurancePolicy extends Model
         return $this->belongsToMany(Equipment::class, 'insurance_policy_equipment');
     }
 
+    /** Policies still followed: not cancelled. */
+    public function scopeOpen(Builder $query): void
+    {
+        $query->whereNull('cancelled_on');
+    }
+
     protected function casts(): array
     {
         return [
-            'starts_on' => 'date:Y-m-d', 'ends_on' => 'date:Y-m-d',
+            'starts_on' => 'date:Y-m-d', 'ends_on' => 'date:Y-m-d', 'cancelled_on' => 'date:Y-m-d',
             'net_premium' => 'decimal:2', 'accessories_amount' => 'decimal:2', 'tax_amount' => 'decimal:2',
             'policy_cost' => 'decimal:2', 'total_amount' => 'decimal:2', 'coverage_amount' => 'decimal:2',
         ];

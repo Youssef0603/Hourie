@@ -17,6 +17,7 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class BondController extends Controller
@@ -41,9 +42,15 @@ class BondController extends Controller
         }
         if ($request->filled('status')) {
             $today = now()->startOfDay();
-            $query->when($request->string('status')->toString() === 'expired', fn ($builder) => $builder->whereDate('expires_on', '<', $today))
-                ->when($request->string('status')->toString() === 'soon', fn ($builder) => $builder->whereBetween('expires_on', [$today, $today->copy()->addDays(30)]))
-                ->when($request->string('status')->toString() === 'active', fn ($builder) => $builder->where(fn ($active) => $active->whereNull('expires_on')->orWhereDate('expires_on', '>', $today->copy()->addDays(30))));
+            $status = $request->string('status')->toString();
+            if ($status === 'closed') {
+                $query->whereNotNull('released_on');
+            } else {
+                $query->whereNull('released_on')
+                    ->when($status === 'expired', fn ($builder) => $builder->whereDate('expires_on', '<', $today))
+                    ->when($status === 'soon', fn ($builder) => $builder->whereBetween('expires_on', [$today, $today->copy()->addDays(30)]))
+                    ->when($status === 'active', fn ($builder) => $builder->where(fn ($active) => $active->whereNull('expires_on')->orWhereDate('expires_on', '>', $today->copy()->addDays(30))));
+            }
         }
 
         $perPage = max(1, min(100, $request->integer('per_page', 10)));
@@ -83,6 +90,52 @@ class BondController extends Controller
                 'action' => 'updated',
                 'previous_values' => $previousValues,
                 'new_values' => $this->auditValues($bond),
+                'occurred_at' => now(),
+            ]);
+        });
+
+        return new BondResource($bond->fresh()->load(['project:id,name', 'location:id,project_id,name', 'documents', 'changes.actor:id,name']));
+    }
+
+    /** The bank released the bond: it stops being followed but keeps its history. */
+    public function release(Request $request, Bond $bond): BondResource
+    {
+        abort_unless($request->user()?->role->canManageSites(), 403);
+        if ($bond->released_on !== null) {
+            throw ValidationException::withMessages(['released_on' => [__('validation.bond_already_released')]]);
+        }
+        $data = $request->validate([
+            'released_on' => ['required', 'date', 'before_or_equal:today'],
+            'closing_note' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        DB::transaction(function () use ($request, $bond, $data): void {
+            $bond->update(['released_on' => $data['released_on'], 'closing_note' => $data['closing_note'] ?? null]);
+            $bond->changes()->create([
+                'actor_user_id' => $request->user()->id,
+                'action' => 'released',
+                'new_values' => ['released_on' => $data['released_on'], 'closing_note' => $data['closing_note'] ?? null],
+                'occurred_at' => now(),
+            ]);
+        });
+
+        return new BondResource($bond->fresh()->load(['project:id,name', 'location:id,project_id,name', 'documents', 'changes.actor:id,name']));
+    }
+
+    /** Undo a release recorded by mistake. */
+    public function reopen(Request $request, Bond $bond): BondResource
+    {
+        abort_unless($request->user()?->role->canManageSites(), 403);
+        abort_if($bond->released_on === null, 422);
+
+        DB::transaction(function () use ($request, $bond): void {
+            $previous = ['released_on' => $bond->released_on?->format('Y-m-d'), 'closing_note' => $bond->closing_note];
+            $bond->update(['released_on' => null, 'closing_note' => null]);
+            $bond->changes()->create([
+                'actor_user_id' => $request->user()->id,
+                'action' => 'reopened',
+                'previous_values' => $previous,
+                'new_values' => ['released_on' => null],
                 'occurred_at' => now(),
             ]);
         });

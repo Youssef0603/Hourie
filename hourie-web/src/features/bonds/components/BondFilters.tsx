@@ -39,6 +39,7 @@ export function BondFilters({
               { value: "active", label: operationPhrase("Active") },
               { value: "soon", label: operationPhrase("Expire bientôt") },
               { value: "expired", label: operationPhrase("Expirée") },
+              { value: "closed", label: operationPhrase("Libérée") },
             ]}
           />
         </label>

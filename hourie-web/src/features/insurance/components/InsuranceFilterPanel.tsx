@@ -10,10 +10,10 @@ export function InsuranceFilterPanel({
   onProjectChange,
   onClose,
 }: {
-  status: "all" | "active" | "soon" | "expired";
+  status: "all" | "active" | "soon" | "expired" | "closed";
   projectId: string;
   sites: Array<{ id: number; name: string }>;
-  onStatusChange: (value: "all" | "active" | "soon" | "expired") => void;
+  onStatusChange: (value: "all" | "active" | "soon" | "expired" | "closed") => void;
   onProjectChange: (value: string) => void;
   onClose: () => void;
 }) {
@@ -35,6 +35,7 @@ export function InsuranceFilterPanel({
               { value: "active", label: text.statuses.active },
               { value: "soon", label: text.statuses.soon },
               { value: "expired", label: text.statuses.expired },
+              { value: "closed", label: text.statuses.closed },
             ]}
           />
         </label>

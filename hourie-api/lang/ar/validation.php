@@ -55,6 +55,8 @@ return [
 
     'location_cycle' => 'لا يمكن وضع موقع تحت نفسه أو تحت أحد المواقع التابعة له.',
     'admission_already_cleared' => 'هذا الإدخال المؤقت مُغلق بالفعل.',
+    'bond_already_released' => 'هذه الكفالة محررة بالفعل.',
+    'policy_already_cancelled' => 'هذه البوليصة ملغاة بالفعل.',
     'admission_closed_no_document' => 'لا يمكن إضافة وثيقة إدخال مؤقت جديدة إلى إدخال مُغلق.',
     'admission_document_before_entry' => 'يجب أن يكون تاريخ وثيقة الإدخال المؤقت في تاريخ الدخول أو بعده.',
     'vehicle_documents_cars_only' => 'وثائق المركبة متاحة للسيارات فقط.',

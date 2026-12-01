@@ -5226,6 +5226,10 @@ html[dir="rtl"] .maintenance-form-grid select {
   color: #ca4254;
   background: #ffeaee;
 }
+.insurance-status.closed {
+  color: #626870;
+  background: #eef0f2;
+}
 .insurance-status.returned {
   color: #626870;
   background: #eef0f2;

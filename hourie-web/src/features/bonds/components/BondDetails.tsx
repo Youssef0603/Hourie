@@ -7,6 +7,8 @@ import {
 } from "../../../shared/api/http";
 import { ActionIcon } from "../../../shared/components/ActionIcon";
 import { RenewButton } from "../../../shared/components/RenewButton";
+import { CloseRecordDialog } from "../../../shared/components/CloseRecordDialog";
+import { ClosedRecordNotice } from "../../../shared/components/ClosedRecordNotice";
 import { DocumentUploadDropzone } from "../../../shared/components/DocumentUploadDropzone";
 import { EmptyState } from "../../../shared/components/EmptyState";
 import { PaginatedDocumentList } from "../../../shared/components/PaginatedDocumentList";
@@ -44,6 +46,8 @@ export function BondDetails({
   onDeleted: () => void;
 }) {
   const [deleting, setDeleting] = useState(false);
+  const [releasing, setReleasing] = useState(false);
+  const [reopening, setReopening] = useState(false);
   const [history, setHistory] = useState<RecordHistoryEntry[]>(
     bond.changes ?? [],
   );
@@ -71,6 +75,23 @@ export function BondDetails({
     };
     // Reloads after an edit or a renewal too, so the new change shows at once.
   }, [bond]);
+  async function release(releasedOn: string, note: string | null) {
+    const response = await apiRequest<{ data: Bond }>(`/api/v1/bonds/${bond.id}/release`, {
+      method: "POST",
+      body: JSON.stringify({ released_on: releasedOn, closing_note: note }),
+    });
+    setReleasing(false);
+    onChanged(response.data);
+  }
+  async function reopen() {
+    setReopening(true);
+    try {
+      const response = await apiRequest<{ data: Bond }>(`/api/v1/bonds/${bond.id}/reopen`, { method: "POST" });
+      onChanged(response.data);
+    } finally {
+      setReopening(false);
+    }
+  }
   async function remove() {
     if (
       !window.confirm(
@@ -108,8 +129,11 @@ export function BondDetails({
         <div className="detail-content insurance-side-content">
           {!readOnly && (
             <div className="detail-primary-actions bond-detail-actions">
-              <RenewButton due={state !== "active"} onClick={onRenew} />
+              {state !== "closed" && <RenewButton due={state !== "active"} onClick={onRenew} />}
               <DetailIconButton icon="edit" label={operationPhrase("Modifier")} onClick={onEdit} />
+              {state !== "closed" && (
+                <DetailIconButton icon="inbox" label={operationPhrase("Libérer la caution")} onClick={() => setReleasing(true)} />
+              )}
               <button
                 className="danger-button detail-delete-button"
                 type="button"
@@ -120,6 +144,14 @@ export function BondDetails({
                 <ActionIcon name="delete" />
               </button>
             </div>
+          )}
+          {state === "closed" && (
+            <ClosedRecordNotice
+              label={`${operationPhrase("Caution libérée le")} ${formatBondDate(bond.released_on ?? null)}`}
+              note={bond.closing_note ?? null}
+              onReopen={readOnly ? undefined : () => void reopen()}
+              reopening={reopening}
+            />
           )}
           <section>
             <h3>
@@ -213,12 +245,24 @@ export function BondDetails({
                   updated: operationPhrase("Caution modifiée"),
                   document_added: operationPhrase("Document ajouté"),
                   document_deleted: operationPhrase("Document supprimé"),
+                  released: operationPhrase("Caution libérée"),
+                  reopened: operationPhrase("Caution rouverte"),
                 }}
                 emptyDescription={operationPhrase("Les modifications de cette caution apparaîtront ici.")}
               />
             </div>
           </details>
         </div>
+        {releasing && (
+          <CloseRecordDialog
+            title={operationPhrase("Libérer la caution")}
+            intro={operationPhrase("La banque a rendu la caution : elle reste dans l’historique mais n’envoie plus de rappels.")}
+            dateLabel={operationPhrase("Date de libération")}
+            submitLabel={operationPhrase("Libérer")}
+            onClose={() => setReleasing(false)}
+            onSubmit={release}
+          />
+        )}
       </aside>
     </div>
   );

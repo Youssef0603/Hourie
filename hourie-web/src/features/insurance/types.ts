@@ -24,6 +24,8 @@ export type InsurancePolicy = {
   policy_number: string
   starts_on: string | null
   ends_on: string | null
+  cancelled_on?: string | null
+  closing_note?: string | null
   net_premium: string | null
   accessories_amount: string | null
   tax_amount: string | null

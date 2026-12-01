@@ -3,12 +3,13 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['project_id', 'location_id', 'bond_type', 'issuer', 'amount', 'currency', 'issued_on', 'expires_on', 'notes', 'created_by_user_id'])]
+#[Fillable(['project_id', 'location_id', 'bond_type', 'issuer', 'amount', 'currency', 'issued_on', 'expires_on', 'released_on', 'closing_note', 'notes', 'created_by_user_id'])]
 class Bond extends Model
 {
     public const TYPES = ['advance_payment', 'performance', 'retention', 'eshs'];
@@ -45,12 +46,19 @@ class Bond extends Model
         return $this->hasMany(BondReminder::class);
     }
 
+    /** Bonds still followed: not released by the bank. */
+    public function scopeOpen(Builder $query): void
+    {
+        $query->whereNull('released_on');
+    }
+
     protected function casts(): array
     {
         return [
             'amount' => 'decimal:2',
             'issued_on' => 'date:Y-m-d',
             'expires_on' => 'date:Y-m-d',
+            'released_on' => 'date:Y-m-d',
         ];
     }
 }

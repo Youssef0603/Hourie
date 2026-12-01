@@ -36,6 +36,10 @@ class SendBondExpiryReminderJob implements ShouldBeUnique, ShouldQueue
         if ($reminder === null || $reminder->sent_at !== null) {
             return;
         }
+        // Closed after the reminder was queued: nothing to remind any more.
+        if ($reminder->bond?->released_on !== null) {
+            return;
+        }
 
         $recipients = ApplicationSetting::reminderRecipientsFor(
             $reminder,

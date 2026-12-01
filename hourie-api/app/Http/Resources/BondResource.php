@@ -17,6 +17,8 @@ class BondResource extends JsonResource
             'currency' => $this->currency,
             'issued_on' => $this->issued_on?->format('Y-m-d'),
             'expires_on' => $this->expires_on?->format('Y-m-d'),
+            'released_on' => $this->released_on?->format('Y-m-d'),
+            'closing_note' => $this->closing_note,
             'notes' => $this->notes,
             'project' => $this->whenLoaded('project', fn () => ['id' => $this->project->id, 'name' => $this->project->name]),
             'location' => $this->whenLoaded('location', fn () => $this->location === null ? null : ['id' => $this->location->id, 'name' => $this->location->name]),

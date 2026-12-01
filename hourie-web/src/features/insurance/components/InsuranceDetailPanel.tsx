@@ -3,6 +3,8 @@ import { DetailIconButton } from "../../../shared/components/DetailIconButton";
 import { apiRequest } from "../../../shared/api/http";
 import { ActionIcon } from "../../../shared/components/ActionIcon";
 import { RenewButton } from "../../../shared/components/RenewButton";
+import { CloseRecordDialog } from "../../../shared/components/CloseRecordDialog";
+import { ClosedRecordNotice } from "../../../shared/components/ClosedRecordNotice";
 import {
   coveredInsuranceLabel,
   formatInsuranceDate,
@@ -29,6 +31,7 @@ export function InsuranceDetailPanel({
   onEdit,
   onRenew,
   onDocumentsChanged,
+  onChanged,
   onDeleted,
   onOpenEquipment,
   readOnly = false,
@@ -40,6 +43,8 @@ export function InsuranceDetailPanel({
   /** Opens the one-step renewal (new period, attestation, premium). */
   onRenew?: () => void;
   onDocumentsChanged: (documents: PolicyDocument[]) => void;
+  /** Receives the policy after a cancellation or a reopening. */
+  onChanged?: (policy: Policy) => void;
   onDeleted: () => void;
   onOpenEquipment?: (equipmentId: number) => void;
   readOnly?: boolean;
@@ -48,6 +53,27 @@ export function InsuranceDetailPanel({
   const text = operationsText().insurance;
   const state = insurancePolicyStatus(policy);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [cancelling, setCancelling] = useState(false);
+  const [reopening, setReopening] = useState(false);
+
+  async function cancel(cancelledOn: string, note: string | null) {
+    const response = await apiRequest<{ data: Policy }>(`/api/v1/insurance-policies/${policy.id}/cancel`, {
+      method: "POST",
+      body: JSON.stringify({ cancelled_on: cancelledOn, closing_note: note }),
+    });
+    setCancelling(false);
+    onChanged?.(response.data);
+  }
+
+  async function reopen() {
+    setReopening(true);
+    try {
+      const response = await apiRequest<{ data: Policy }>(`/api/v1/insurance-policies/${policy.id}/reopen`, { method: "POST" });
+      onChanged?.(response.data);
+    } finally {
+      setReopening(false);
+    }
+  }
 
   async function remove() {
     if (!window.confirm(text.deleteConfirmation(policy.policy_number)))
@@ -90,10 +116,13 @@ export function InsuranceDetailPanel({
         <div className="detail-content insurance-side-content">
           {!readOnly && (
             <div className="detail-primary-actions">
-              {onRenew && (
+              {onRenew && state !== "closed" && (
                 <RenewButton due={state !== "active"} onClick={onRenew} />
               )}
               <DetailIconButton icon="edit" label={text.edit} onClick={onEdit} />
+              {onChanged && state !== "closed" && (
+                <DetailIconButton icon="inbox" label={operationPhrase("Résilier la police")} onClick={() => setCancelling(true)} />
+              )}
               <button
                 className="danger-button detail-delete-button"
                 type="button"
@@ -104,6 +133,14 @@ export function InsuranceDetailPanel({
                 <ActionIcon name="delete" />
               </button>
             </div>
+          )}
+          {state === "closed" && (
+            <ClosedRecordNotice
+              label={`${operationPhrase("Police résiliée le")} ${formatInsuranceDate(policy.cancelled_on ?? null)}`}
+              note={policy.closing_note ?? null}
+              onReopen={readOnly || !onChanged ? undefined : () => void reopen()}
+              reopening={reopening}
+            />
           )}
           <section>
             <h3>
@@ -223,6 +260,17 @@ export function InsuranceDetailPanel({
           </section>
           <InsuranceHistory policy={policy} />
         </div>
+        {cancelling && (
+          <CloseRecordDialog
+            title={operationPhrase("Résilier la police")}
+            intro={operationPhrase("La police est arrêtée avant son terme : elle reste dans l’historique mais n’envoie plus de rappels.")}
+            dateLabel={operationPhrase("Date de résiliation")}
+            submitLabel={operationPhrase("Résilier")}
+            allowFutureDate
+            onClose={() => setCancelling(false)}
+            onSubmit={cancel}
+          />
+        )}
       </aside>
     </div>
   );

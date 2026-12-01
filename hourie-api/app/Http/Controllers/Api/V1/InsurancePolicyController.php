@@ -18,6 +18,7 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class InsurancePolicyController extends Controller
@@ -43,9 +44,15 @@ class InsurancePolicyController extends Controller
         }
         if ($request->filled('status')) {
             $today = now()->startOfDay();
-            $query->when($request->string('status')->toString() === 'expired', fn ($builder) => $builder->whereDate('ends_on', '<', $today))
-                ->when($request->string('status')->toString() === 'soon', fn ($builder) => $builder->whereBetween('ends_on', [$today, $today->copy()->addDays(30)]))
-                ->when($request->string('status')->toString() === 'active', fn ($builder) => $builder->where(fn ($active) => $active->whereNull('ends_on')->orWhereDate('ends_on', '>', $today->copy()->addDays(30))));
+            $status = $request->string('status')->toString();
+            if ($status === 'closed') {
+                $query->whereNotNull('cancelled_on');
+            } else {
+                $query->whereNull('cancelled_on')
+                    ->when($status === 'expired', fn ($builder) => $builder->whereDate('ends_on', '<', $today))
+                    ->when($status === 'soon', fn ($builder) => $builder->whereBetween('ends_on', [$today, $today->copy()->addDays(30)]))
+                    ->when($status === 'active', fn ($builder) => $builder->where(fn ($active) => $active->whereNull('ends_on')->orWhereDate('ends_on', '>', $today->copy()->addDays(30))));
+            }
         }
 
         $categoryCounts = (clone $query)
@@ -109,6 +116,57 @@ class InsurancePolicyController extends Controller
         $policy = $this->save($insurancePolicy, $request->validated(), $request->user()->id);
 
         return new InsurancePolicyResource($policy);
+    }
+
+    /** The policy was cancelled before its end: it stops being followed but keeps its history. */
+    public function cancel(Request $request, InsurancePolicy $insurancePolicy): InsurancePolicyResource
+    {
+        abort_unless($request->user()?->role->canManageSites(), 403);
+        if ($insurancePolicy->cancelled_on !== null) {
+            throw ValidationException::withMessages(['cancelled_on' => [__('validation.policy_already_cancelled')]]);
+        }
+        $data = $request->validate([
+            'cancelled_on' => ['required', 'date'],
+            'closing_note' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        DB::transaction(function () use ($request, $insurancePolicy, $data): void {
+            $insurancePolicy->update(['cancelled_on' => $data['cancelled_on'], 'closing_note' => $data['closing_note'] ?? null]);
+            $insurancePolicy->changes()->create([
+                'actor_user_id' => $request->user()->id,
+                'action' => 'cancelled',
+                'new_values' => ['cancelled_on' => $data['cancelled_on'], 'closing_note' => $data['closing_note'] ?? null],
+                'occurred_at' => now(),
+            ]);
+        });
+
+        return new InsurancePolicyResource($this->detailed($insurancePolicy->fresh()));
+    }
+
+    /** Undo a cancellation recorded by mistake. */
+    public function reopen(Request $request, InsurancePolicy $insurancePolicy): InsurancePolicyResource
+    {
+        abort_unless($request->user()?->role->canManageSites(), 403);
+        abort_if($insurancePolicy->cancelled_on === null, 422);
+
+        DB::transaction(function () use ($request, $insurancePolicy): void {
+            $previous = ['cancelled_on' => $insurancePolicy->cancelled_on?->format('Y-m-d'), 'closing_note' => $insurancePolicy->closing_note];
+            $insurancePolicy->update(['cancelled_on' => null, 'closing_note' => null]);
+            $insurancePolicy->changes()->create([
+                'actor_user_id' => $request->user()->id,
+                'action' => 'reopened',
+                'previous_values' => $previous,
+                'new_values' => ['cancelled_on' => null],
+                'occurred_at' => now(),
+            ]);
+        });
+
+        return new InsurancePolicyResource($this->detailed($insurancePolicy->fresh()));
+    }
+
+    private function detailed(InsurancePolicy $policy): InsurancePolicy
+    {
+        return $policy->load(['project:id,name', 'location:id,project_id,name', 'employees:id,name,birth_date', 'equipment:id,asset_code,brand,model', 'documents', 'changes.actor:id,name']);
     }
 
     public function sendExpiryReminder(Request $request, InsurancePolicy $insurancePolicy, SendInsuranceExpiryReminders $reminders): JsonResponse

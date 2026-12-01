@@ -12,6 +12,7 @@ type InsuranceCoveragePolicy = {
   policy_number?: string | null;
   source?: string | null;
   ends_on?: string | null;
+  cancelled_on?: string | null;
   total_amount?: string | number | null;
 };
 
@@ -74,8 +75,8 @@ export function EquipmentInsuranceCoverage({
   return (
     <div className="equipment-insurance-coverage">
       <div className="equipment-insurance-coverage-heading">
-        <span className={`insurance-status ${activePolicy ? "active" : "expired"}`}>
-          {activePolicy ? t("Assurance active") : t("Assurance expirée")}
+        <span className={`insurance-status ${activePolicy ? "active" : policy.cancelled_on ? "closed" : "expired"}`}>
+          {activePolicy ? t("Assurance active") : policy.cancelled_on ? t("Assurance résiliée") : t("Assurance expirée")}
         </span>
         {policies.length > 1 && <small>{localized(`${policies.length} polices liées`, `${policies.length} وثائق تأمين مرتبطة`)}</small>}
       </div>
@@ -162,8 +163,8 @@ function temporaryAdmissionStatusLabel(status: Equipment["temporary_admissions"]
   }[status]);
 }
 
-function policyIsActive(policy: Pick<InsuranceCoveragePolicy, "ends_on">) {
-  return Boolean(policy.ends_on && policy.ends_on >= new Date().toISOString().slice(0, 10));
+function policyIsActive(policy: Pick<InsuranceCoveragePolicy, "ends_on" | "cancelled_on">) {
+  return Boolean(!policy.cancelled_on && policy.ends_on && policy.ends_on >= new Date().toISOString().slice(0, 10));
 }
 
 function hasDisplayValue<T>(value: T): value is Exclude<T, null | undefined | ""> {

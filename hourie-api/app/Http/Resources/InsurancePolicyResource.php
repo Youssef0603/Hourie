@@ -12,6 +12,7 @@ class InsurancePolicyResource extends JsonResource
         return [
             'id' => $this->id, 'insurance_type' => $this->insurance_type, 'policy_number' => $this->policy_number,
             'starts_on' => $this->starts_on?->format('Y-m-d'), 'ends_on' => $this->ends_on?->format('Y-m-d'),
+            'cancelled_on' => $this->cancelled_on?->format('Y-m-d'), 'closing_note' => $this->closing_note,
             'net_premium' => $this->net_premium, 'accessories_amount' => $this->accessories_amount,
             'tax_amount' => $this->tax_amount, 'policy_cost' => $this->policy_cost, 'total_amount' => $this->total_amount,
             'coverage_amount' => $this->coverage_amount, 'invoice_number' => $this->invoice_number,

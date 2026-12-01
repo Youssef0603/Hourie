@@ -17,6 +17,7 @@ class SendInsuranceExpiryReminders
         $sent = 0;
 
         foreach (InsurancePolicy::query()
+            ->open()
             ->whereNotNull('ends_on')
             ->whereDate('ends_on', '>=', $today)
             ->lazyById() as $policy) {
@@ -31,7 +32,7 @@ class SendInsuranceExpiryReminders
     public function sendForPolicy(InsurancePolicy $policy, ?CarbonImmutable $today = null, bool $withinThirtyDays = false): bool
     {
         $today ??= CarbonImmutable::today();
-        if ($policy->ends_on === null) {
+        if ($policy->ends_on === null || $policy->cancelled_on !== null) {
             return false;
         }
 

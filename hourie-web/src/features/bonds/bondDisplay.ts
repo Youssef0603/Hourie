@@ -29,11 +29,12 @@ export function formatBondAmount(value: string | number | null, currency = 'XOF'
 }
 
 export function getBondStatus(bond: Bond): BondStatus {
+  if (bond.released_on) return 'closed'
   return expiryStatus(bond.expires_on)
 }
 
 export function bondStatusLabel(status: BondStatus) {
-  return operationPhrase(status === 'active' ? 'Active' : status === 'soon' ? 'Expire bientôt' : 'Expirée')
+  return operationPhrase(status === 'closed' ? 'Libérée' : status === 'active' ? 'Active' : status === 'soon' ? 'Expire bientôt' : 'Expirée')
 }
 
 /** A bank extension (prorogation) keeps the issue date and pushes the expiry one year further by default. */

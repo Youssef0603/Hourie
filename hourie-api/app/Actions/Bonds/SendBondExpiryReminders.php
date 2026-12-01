@@ -17,6 +17,7 @@ class SendBondExpiryReminders
         $sent = 0;
 
         foreach (Bond::query()
+            ->open()
             ->whereNotNull('expires_on')
             ->whereDate('expires_on', '>=', $today)
             ->lazyById() as $bond) {
@@ -31,7 +32,7 @@ class SendBondExpiryReminders
     public function sendForBond(Bond $bond, ?CarbonImmutable $today = null, bool $withinThirtyDays = false): bool
     {
         $today ??= CarbonImmutable::today();
-        if ($bond->expires_on === null) {
+        if ($bond->expires_on === null || $bond->released_on !== null) {
             return false;
         }
 

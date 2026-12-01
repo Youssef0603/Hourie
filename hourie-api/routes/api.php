@@ -124,6 +124,8 @@ Route::prefix('v1')->middleware(['auth:sanctum', EnsureUserIsActive::class, Ensu
     Route::apiResource('sites', SiteController::class)->only(['index', 'store', 'show', 'update', 'destroy']);
     Route::apiResource('employees', EmployeeController::class)->only(['index', 'store', 'show', 'update', 'destroy']);
     Route::post('bonds/{bond}/documents', [BondController::class, 'storeDocuments']);
+    Route::post('bonds/{bond}/release', [BondController::class, 'release']);
+    Route::post('bonds/{bond}/reopen', [BondController::class, 'reopen']);
     Route::post('bonds/{bond}/send-expiry-reminder', [BondController::class, 'sendExpiryReminder']);
     Route::get('bonds/{bond}/documents/{document}/file', [BondController::class, 'showDocument']);
     Route::delete('bonds/{bond}/documents/{document}', [BondController::class, 'destroyDocument']);
@@ -138,6 +140,8 @@ Route::prefix('v1')->middleware(['auth:sanctum', EnsureUserIsActive::class, Ensu
         ->parameters(['temporary-admissions' => 'temporaryAdmission']);
     Route::get('insurance-equipment-options', [InsurancePolicyController::class, 'equipmentOptions']);
     Route::post('insurance-policies/{insurancePolicy}/documents', [InsurancePolicyController::class, 'storeDocuments']);
+    Route::post('insurance-policies/{insurancePolicy}/cancel', [InsurancePolicyController::class, 'cancel']);
+    Route::post('insurance-policies/{insurancePolicy}/reopen', [InsurancePolicyController::class, 'reopen']);
     Route::post('insurance-policies/{insurancePolicy}/send-expiry-reminder', [InsurancePolicyController::class, 'sendExpiryReminder']);
     Route::get('insurance-policies/{insurancePolicy}/documents/{document}/file', [InsurancePolicyController::class, 'showDocument']);
     Route::delete('insurance-policies/{insurancePolicy}/documents/{document}', [InsurancePolicyController::class, 'destroyDocument']);
