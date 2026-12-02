@@ -110,4 +110,8 @@ export const equipmentPhrases: Record<string, string> = {
   "Départ": "البداية",
   "Coût": "التكلفة",
   "Actions": "الإجراءات",
+  "Exporter Excel": "تصدير إلى Excel",
+  "Parcouru": "المسافة",
+  "Travaillé": "ساعات العمل",
+  "Pages des pleins": "صفحات التعبئات",
 };

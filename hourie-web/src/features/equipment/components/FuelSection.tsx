@@ -9,6 +9,7 @@ import { SearchableSelect } from '../../../shared/components/SearchableSelect'
 import { formatAmount, formatDate, formatMoney } from '../../../shared/format'
 import { deleteFuelLog, listFuelLogs, saveFuelLog } from '../api'
 import { fuelMeterUnit } from '../fuel'
+import { FuelLogsDialog } from './FuelLogsDialog'
 import type {
   EquipmentFilterOptions,
   EquipmentFuelLog,
@@ -57,46 +58,6 @@ function periodStart(period: Period): string | null {
   return `${start.getFullYear()}-${String(start.getMonth() + 1).padStart(2, '0')}-01`
 }
 
-type MonthGroup = {
-  key: string
-  logs: EquipmentFuelLog[]
-  litres: number
-  cost: number | null
-  usage: number
-  rate: number | null
-  abnormal: number
-}
-
-/** Fill-ups by month, newest first, each with its own totals and average. */
-function groupByMonth(logs: EquipmentFuelLog[], unit: FuelMeterUnit): MonthGroup[] {
-  const groups = new Map<string, EquipmentFuelLog[]>()
-  for (const log of logs) {
-    const key = log.filled_on.slice(0, 7)
-    groups.set(key, [...(groups.get(key) ?? []), log])
-  }
-  return [...groups.entries()].map(([key, monthLogs]) => {
-    const measured = monthLogs.filter((log) => (log.usage_since_previous ?? 0) > 0)
-    const usage = measured.reduce((sum, log) => sum + (log.usage_since_previous ?? 0), 0)
-    const burnt = measured.reduce((sum, log) => sum + Number(log.litres), 0)
-    const priced = monthLogs.filter((log) => log.total_cost !== null)
-    return {
-      key,
-      logs: monthLogs,
-      litres: monthLogs.reduce((sum, log) => sum + Number(log.litres), 0),
-      cost: priced.length ? priced.reduce((sum, log) => sum + (log.total_cost ?? 0), 0) : null,
-      usage,
-      rate: usage > 0 && burnt > 0 ? (unit === 'km' ? usage / burnt : burnt / usage) : null,
-      abnormal: monthLogs.filter((log) => log.is_abnormal).length,
-    }
-  })
-}
-
-function monthLabel(key: string) {
-  const [year, month] = key.split('-').map(Number)
-  const label = new Date(year, month - 1, 1).toLocaleDateString(localized('fr-FR', 'ar'), { month: 'long', year: 'numeric' })
-  return label.charAt(0).toUpperCase() + label.slice(1)
-}
-
 /** Km per litre for vehicles, litres per hour for machines. */
 function rate(value: number | null, unit: FuelMeterUnit) {
   if (value === null) return '—'
@@ -105,6 +66,7 @@ function rate(value: number | null, unit: FuelMeterUnit) {
 
 export function FuelSection({
   equipmentId,
+  assetCode,
   categoryCode,
   employees,
   canManage,
@@ -112,6 +74,7 @@ export function FuelSection({
   onChanged,
 }: {
   equipmentId: number
+  assetCode: string
   categoryCode: string
   employees: EquipmentFilterOptions['employees']
   canManage: boolean
@@ -130,6 +93,7 @@ export function FuelSection({
   const [isSaving, setIsSaving] = useState(false)
   const [formError, setFormError] = useState<string | null>(null)
   const [period, setPeriod] = useState<Period>('quarter')
+  const [showLogs, setShowLogs] = useState(false)
 
   /** Reloads after a save or a delete, so the averages follow at once. */
   async function load() {
@@ -242,7 +206,8 @@ export function FuelSection({
   const formTotal = form && form.litres !== '' && form.unit_price !== ''
     ? Number(form.litres) * Number(form.unit_price)
     : null
-  const months = groupByMonth(logs, unit)
+  const periodLabel = t(PERIODS.find((option) => option.value === period)?.label ?? '')
+  const abnormalCount = logs.filter((log) => log.is_abnormal).length
 
   return (
     <section className="fuel-section">
@@ -323,56 +288,30 @@ export function FuelSection({
       ) : (
         <>
           {summary && <FuelSummaryStrip summary={summary} />}
-          <div className="fuel-months">
-            {months.map((month, index) => (
-              <details key={month.key} className="fuel-month" open={index === 0}>
-                <summary>
-                  <ActionIcon name="expand" />
-                  <strong>{monthLabel(month.key)}</strong>
-                  <span>{formatAmount(month.litres)} L</span>
-                  <span>{month.cost === null ? '—' : formatMoney(month.cost)}</span>
-                  <span className="fuel-month-rate">{rate(month.rate, unit)}</span>
-                  {month.abnormal > 0 && <em className="fuel-abnormal-badge" title={t('Consommation anormale')}>{month.abnormal} ⚠</em>}
-                </summary>
-                <table className="fuel-table">
-                  <thead>
-                    <tr>
-                      <th>{t('Date')}</th>
-                      <th>{unit === 'km' ? 'km' : 'h'}</th>
-                      <th>{t('Litres')}</th>
-                      <th>{unit === 'km' ? 'km/L' : 'L/h'}</th>
-                      <th>{t('Coût')}</th>
-                      {canManage && <th aria-label={t('Actions')} />}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {month.logs.map((log) => (
-                      <tr key={log.id} className={log.is_abnormal ? 'abnormal' : undefined}>
-                        <td title={[log.operator?.name, log.project?.name, log.created_by?.name, log.notes].filter(Boolean).join(' · ')}>
-                          {formatDate(log.filled_on).slice(0, 5)}
-                        </td>
-                        <td>
-                          {formatAmount(log.meter_reading)}
-                          {log.usage_since_previous !== null && <small>+{formatAmount(log.usage_since_previous)}</small>}
-                        </td>
-                        <td>{formatAmount(log.litres)}</td>
-                        <td>{log.rate === null ? <span className="fuel-muted">{t('Départ')}</span> : formatAmount(log.rate)}{log.is_abnormal && <em className="fuel-abnormal-dot" title={t('Consommation anormale')}>!</em>}</td>
-                        <td>{log.total_cost === null ? '—' : formatAmount(log.total_cost)}</td>
-                        {canManage && (
-                          <td className="fuel-row-actions">
-                            <button type="button" aria-label={fr.common.edit} title={fr.common.edit} onClick={() => startEdit(log)}><ActionIcon name="edit" /></button>
-                            {canDelete && <button type="button" aria-label={fr.common.delete} title={fr.common.delete} onClick={() => void remove(log)}><ActionIcon name="delete" /></button>}
-                          </td>
-                        )}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </details>
-            ))}
-          </div>
+          <button type="button" className="fuel-open-logs" onClick={() => setShowLogs(true)}>
+            <ActionIcon name="history" />
+            <span>{localized(`Voir les ${logs.length} plein(s)`, `عرض ${logs.length} تعبئة`)}</span>
+            {abnormalCount > 0 && <em className="fuel-abnormal-badge">{localized(`${abnormalCount} anormal(s)`, `${abnormalCount} غير طبيعي`)}</em>}
+            <ActionIcon name="expand" />
+          </button>
         </>
       ))}
+      {showLogs && summary && (
+        <FuelLogsDialog
+          logs={logs}
+          summary={summary}
+          assetCode={assetCode}
+          periodLabel={periodLabel}
+          canManage={canManage}
+          canDelete={canDelete}
+          onEdit={(log) => {
+            setShowLogs(false)
+            startEdit(log)
+          }}
+          onDelete={(log) => void remove(log)}
+          onClose={() => setShowLogs(false)}
+        />
+      )}
     </section>
   )
 }

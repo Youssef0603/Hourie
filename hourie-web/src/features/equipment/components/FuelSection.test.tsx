@@ -2,7 +2,8 @@ import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { FuelSection } from './FuelSection'
-import { fuelMeterUnit, takesFuel } from '../fuel'
+import { unzipSync, strFromU8 } from 'fflate'
+import { buildFuelLogWorkbook, fuelMeterUnit, takesFuel } from '../fuel'
 
 const { apiRequest } = vi.hoisted(() => ({ apiRequest: vi.fn() }))
 
@@ -36,13 +37,18 @@ describe('FuelSection', () => {
       ? Promise.resolve({ data: logs[0] })
       : Promise.resolve({ data: logs, summary }))
     const onChanged = vi.fn()
-    render(<FuelSection equipmentId={5} categoryCode="truck_dumper" employees={[{ id: 7, name: 'Koffi' }]} canManage canDelete={false} onChanged={onChanged} />)
+    render(<FuelSection equipmentId={5} assetCode="A.H-CAM-158" categoryCode="truck_dumper" employees={[{ id: 7, name: 'Koffi' }]} canManage canDelete={false} onChanged={onChanged} />)
 
-    expect(await screen.findAllByText('4 km/L')).toHaveLength(2)
+    expect(await screen.findByText('4 km/L')).toBeInTheDocument()
     expect(screen.getByText('25 L/100 km')).toBeInTheDocument()
-    expect(screen.getAllByTitle('Consommation anormale')).toHaveLength(2) // month badge + row
-    expect(screen.getByText('Départ')).toBeInTheDocument()
-    expect(screen.getByText('Novembre 2026')).toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: /Voir les 2 plein/ }))
+    const dialog = screen.getByRole('dialog', { name: 'Pleins de carburant — A.H-CAM-158' })
+    expect(dialog).toHaveTextContent('Départ')
+    expect(dialog).toHaveTextContent('Koffi')
+    expect(screen.getByTitle('Consommation anormale')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Exporter Excel' })).toBeEnabled()
+    await userEvent.click(screen.getByRole('button', { name: 'Fermer' }))
     expect(apiRequest.mock.calls[0][0]).toMatch(/^\/api\/v1\/equipment\/5\/fuel-logs\?from=\d{4}-\d{2}-01$/)
 
     await userEvent.click(screen.getByRole('button', { name: 'Tout' }))
@@ -59,5 +65,19 @@ describe('FuelSection', () => {
     expect(post[0]).toBe('/api/v1/equipment/5/fuel-logs')
     expect(post[1].method).toBe('POST')
     expect(JSON.parse(post[1].body)).toMatchObject({ litres: 90, unit_price: 800, meter_reading: 10800, operator_employee_id: 7 })
+  })
+})
+
+describe('buildFuelLogWorkbook', () => {
+  it('writes the fill-ups oldest first, numbers as numbers, the abnormal one in red and a totals row', () => {
+    const files = unzipSync(buildFuelLogWorkbook(logs as never, summary as never, 'A.H-CAM-158', '3 mois'))
+    const sheet = strFromU8(files['xl/worksheets/sheet1.xml'])
+
+    expect(sheet).toContain('Suivi carburant — A.H-CAM-158')
+    expect(sheet.indexOf('10000')).toBeLessThan(sheet.indexOf('10400'))
+    expect(sheet).toContain('<c r="B4" s="4"><v>10000</v></c>')
+    expect(sheet).toContain('<c r="B5" s="8"><v>10400</v></c>')
+    expect(sheet).toContain('Total / moyenne')
+    expect(sheet).toContain('<c r="G6" s="6"><v>160000</v></c>')
   })
 })

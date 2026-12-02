@@ -256,6 +256,7 @@ export function EquipmentDetailPanel({
                     <FuelSection
                       key={selected.id}
                       equipmentId={selected.id}
+                      assetCode={selected.asset_code}
                       categoryCode={categoryCode}
                       employees={options?.employees ?? []}
                       canManage={canManageMaintenance}
