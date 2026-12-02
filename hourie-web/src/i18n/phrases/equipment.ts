@@ -101,4 +101,13 @@ export const equipmentPhrases: Record<string, string> = {
   "Coût total": "التكلفة الإجمالية",
   "Distance parcourue": "المسافة المقطوعة",
   "Heures de travail": "ساعات العمل",
+  "Période": "الفترة",
+  "Ce mois": "هذا الشهر",
+  "3 mois": "3 أشهر",
+  "12 mois": "12 شهرًا",
+  "Tout": "الكل",
+  "Aucun plein sur cette période": "لا توجد تعبئة في هذه الفترة",
+  "Départ": "البداية",
+  "Coût": "التكلفة",
+  "Actions": "الإجراءات",
 };

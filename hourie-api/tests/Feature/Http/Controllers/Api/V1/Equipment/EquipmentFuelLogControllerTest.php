@@ -90,6 +90,27 @@ it('works out km per litre, L/100 km, cost per km and flags a fill-up far above 
         ->assertJsonPath('data.3.usage_since_previous', null);
 });
 
+it('summarises a period only, counting its first fill-up from the reading before it', function () {
+    $truck = fuelEquipmentOf('truck_dumper');
+    collect([
+        ['2026-10-20', 10000, 100],
+        ['2026-11-05', 10400, 100],
+        ['2026-11-20', 10800, 50],
+    ])->each(fn (array $row) => EquipmentFuelLog::factory()->for($truck)->create([
+        'filled_on' => $row[0], 'meter_reading' => $row[1], 'litres' => $row[2], 'unit_price' => 800, 'meter_unit' => 'km',
+    ]));
+
+    $this->actingAs(fuelManager(UserRole::Viewer), 'web')
+        ->getJson("/api/v1/equipment/{$truck->id}/fuel-logs?from=2026-11-01")
+        ->assertOk()
+        ->assertJsonCount(2, 'data')
+        ->assertJsonPath('summary.fill_count', 2)
+        ->assertJsonPath('summary.total_litres', 150)
+        ->assertJsonPath('summary.usage', 800)
+        ->assertJsonPath('summary.total_cost', 120000)
+        ->assertJsonPath('data.1.usage_since_previous', 400);
+});
+
 it('counts engine hours and litres per hour for a generator and moves its hour counter forward', function () {
     $generator = fuelEquipmentOf('generator');
     GeneratorDetail::factory()->for($generator)->create(['current_engine_hours' => 100, 'tank_capacity_litres' => 300]);

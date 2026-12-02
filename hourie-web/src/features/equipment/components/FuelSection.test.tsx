@@ -38,10 +38,15 @@ describe('FuelSection', () => {
     const onChanged = vi.fn()
     render(<FuelSection equipmentId={5} categoryCode="truck_dumper" employees={[{ id: 7, name: 'Koffi' }]} canManage canDelete={false} onChanged={onChanged} />)
 
-    expect(await screen.findByText('4 km/L')).toBeInTheDocument()
+    expect(await screen.findAllByText('4 km/L')).toHaveLength(2)
     expect(screen.getByText('25 L/100 km')).toBeInTheDocument()
-    expect(screen.getByText('Consommation anormale')).toBeInTheDocument()
-    expect(screen.getByText('Relevé de départ')).toBeInTheDocument()
+    expect(screen.getAllByTitle('Consommation anormale')).toHaveLength(2) // month badge + row
+    expect(screen.getByText('Départ')).toBeInTheDocument()
+    expect(screen.getByText('Novembre 2026')).toBeInTheDocument()
+    expect(apiRequest.mock.calls[0][0]).toMatch(/^\/api\/v1\/equipment\/5\/fuel-logs\?from=\d{4}-\d{2}-01$/)
+
+    await userEvent.click(screen.getByRole('button', { name: 'Tout' }))
+    await waitFor(() => expect(apiRequest).toHaveBeenLastCalledWith('/api/v1/equipment/5/fuel-logs'))
 
     await userEvent.click(screen.getByRole('button', { name: 'Ajouter un plein' }))
     expect(screen.getByLabelText(/Prix du litre/)).toHaveValue(800)
@@ -52,6 +57,7 @@ describe('FuelSection', () => {
     await waitFor(() => expect(onChanged).toHaveBeenCalled())
     const post = apiRequest.mock.calls.find(([, init]) => init?.method === 'POST')!
     expect(post[0]).toBe('/api/v1/equipment/5/fuel-logs')
+    expect(post[1].method).toBe('POST')
     expect(JSON.parse(post[1].body)).toMatchObject({ litres: 90, unit_price: 800, meter_reading: 10800, operator_employee_id: 7 })
   })
 })

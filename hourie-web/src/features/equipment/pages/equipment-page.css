@@ -6412,119 +6412,251 @@ html[dir="rtl"] .maintenance-form-grid select {
 
 /* Fuel tracking ----------------------------------------------------------- */
 
+.fuel-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin: 0.2rem 0 0.6rem;
+}
+
+.fuel-periods {
+  display: inline-flex;
+  border: 1px solid var(--color-border);
+  border-radius: 0.35rem;
+  overflow: hidden;
+}
+
+.fuel-periods button {
+  min-height: 1.75rem;
+  border: 0;
+  border-inline-end: 1px solid var(--color-border);
+  padding: 0 0.55rem;
+  color: var(--color-text-muted);
+  background: white;
+  font-size: 0.66rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.fuel-periods button:last-child {
+  border-inline-end: 0;
+}
+
+.fuel-periods button.active {
+  color: white;
+  background: var(--color-primary);
+}
+
 .fuel-summary {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
-  gap: 0.5rem;
-  margin: 0 0 0.9rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.4rem;
+  margin: 0 0 0.6rem;
 }
 
 .fuel-summary > div {
   display: grid;
   align-content: start;
-  gap: 0.2rem;
+  gap: 0.1rem;
+  min-width: 0;
   border: 1px solid var(--color-border);
-  border-radius: 0.35rem;
-  padding: 0.6rem 0.7rem;
+  border-radius: 0.3rem;
+  padding: 0.4rem 0.55rem;
   background: white;
 }
 
-.fuel-summary dt {
+.fuel-summary span {
   color: var(--color-text-muted);
-  font-size: 0.66rem;
+  font-size: 0.6rem;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
 }
 
-.fuel-summary dd {
-  display: grid;
-  gap: 0.15rem;
-  margin: 0;
+.fuel-summary strong {
+  overflow: hidden;
   color: var(--color-text-strong);
-  font-size: 0.85rem;
-  font-weight: 700;
+  font-size: 0.78rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.fuel-summary dd small {
+.fuel-summary small {
   color: var(--color-text-muted);
-  font-size: 0.66rem;
-  font-weight: 500;
+  font-size: 0.6rem;
 }
 
 .fuel-summary .fuel-summary-main {
   grid-column: 1 / -1;
+  grid-template-columns: auto auto 1fr;
+  align-items: baseline;
+  column-gap: 0.5rem;
   border-inline-start: 3px solid var(--color-primary);
   background: var(--color-primary-soft);
 }
 
-.fuel-summary .fuel-summary-main dd {
+.fuel-summary .fuel-summary-main strong {
   color: var(--color-primary-dark);
-  font-size: 1.15rem;
+  font-size: 0.9rem;
+}
+
+.fuel-summary .fuel-summary-main small {
+  justify-self: end;
 }
 
 .fuel-hint {
   color: var(--color-text-muted);
-  font-size: 0.66rem;
+  font-size: 0.64rem;
 }
 
-.fuel-log-list {
+.fuel-months {
   display: grid;
-  gap: 0.5rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  gap: 0.35rem;
 }
 
-.fuel-log-list li {
-  display: grid;
-  gap: 0.3rem;
+.fuel-month {
   border: 1px solid var(--color-border);
-  border-inline-start: 3px solid var(--color-border);
-  border-radius: 0.35rem;
-  padding: 0.6rem 0.75rem;
+  border-radius: 0.3rem;
   background: white;
+}
+
+.fuel-month > summary {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto auto auto;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.55rem;
+  color: var(--color-text-muted);
+  font-size: 0.66rem;
+  list-style: none;
+  cursor: pointer;
+}
+
+.fuel-month > summary::-webkit-details-marker {
+  display: none;
+}
+
+.fuel-month > summary svg {
+  width: 0.8rem;
+  height: 0.8rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  transition: transform 0.15s ease;
+}
+
+.fuel-month[open] > summary svg {
+  transform: rotate(90deg);
+}
+
+.fuel-month > summary strong {
+  color: var(--color-text-strong);
   font-size: 0.72rem;
 }
 
-.fuel-log-list li.abnormal {
-  border-inline-start-color: var(--color-primary);
-}
-
-.fuel-log-main,
-.fuel-log-figures {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.25rem 0.75rem;
-}
-
-.fuel-log-main strong {
+.fuel-month-rate {
   color: var(--color-text-strong);
-  font-size: 0.8rem;
+  font-weight: 700;
 }
 
-.fuel-log-main span {
-  color: var(--color-text-strong);
+.fuel-table {
+  width: 100%;
+  border-collapse: collapse;
+  border-top: 1px solid var(--color-border);
+  font-size: 0.66rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.fuel-table th,
+.fuel-table td {
+  padding: 0.3rem 0.4rem;
+  text-align: end;
+  white-space: nowrap;
+}
+
+.fuel-table th:first-child,
+.fuel-table td:first-child {
+  padding-inline-start: 0.55rem;
+  text-align: start;
+}
+
+.fuel-table th {
+  color: var(--color-text-muted);
+  font-size: 0.58rem;
   font-weight: 600;
+  text-transform: uppercase;
 }
 
-.fuel-log-figures,
-.fuel-log-list small,
+.fuel-table td {
+  border-top: 1px solid var(--color-surface);
+  color: var(--color-text-strong);
+}
+
+.fuel-table td small {
+  display: block;
+  color: var(--color-text-muted);
+  font-size: 0.56rem;
+}
+
+.fuel-table tr.abnormal td {
+  background: var(--color-primary-soft);
+}
+
 .fuel-muted {
   color: var(--color-text-muted);
 }
 
 .fuel-abnormal-badge {
   border-radius: 999px;
-  padding: 0.1rem 0.45rem;
+  padding: 0.05rem 0.35rem;
   color: var(--color-primary-dark);
   background: var(--color-primary-soft);
-  font-size: 0.64rem;
+  font-size: 0.6rem;
   font-style: normal;
   font-weight: 700;
 }
 
-.fuel-log-list .maintenance-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.4rem;
+.fuel-abnormal-dot {
+  display: inline-grid;
+  width: 0.85rem;
+  height: 0.85rem;
+  margin-inline-start: 0.25rem;
+  place-items: center;
+  border-radius: 50%;
+  color: white;
+  background: var(--color-primary);
+  font-size: 0.55rem;
+  font-style: normal;
+  font-weight: 700;
+}
+
+.fuel-row-actions {
+  width: 1%;
+}
+
+.fuel-row-actions button {
+  display: inline-grid;
+  width: 1.4rem;
+  height: 1.4rem;
+  place-items: center;
+  border: 0;
+  border-radius: 0.25rem;
+  padding: 0;
+  color: var(--color-text-muted);
+  background: transparent;
+  cursor: pointer;
+}
+
+.fuel-row-actions button:hover {
+  color: var(--color-primary);
+  background: var(--color-primary-soft);
+}
+
+.fuel-row-actions svg {
+  width: 0.8rem;
+  height: 0.8rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
 }

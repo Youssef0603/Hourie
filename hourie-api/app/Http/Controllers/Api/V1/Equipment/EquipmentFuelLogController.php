@@ -13,28 +13,35 @@ use App\Models\EquipmentCategory;
 use App\Models\EquipmentChange;
 use App\Models\EquipmentFuelLog;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
 /** Fill-ups of one machine, with its consumption worked out from them. */
 class EquipmentFuelLogController extends Controller
 {
-    public function index(Equipment $equipment, SummarizeFuelConsumption $summarize): JsonResponse
+    /** All fill-ups, or those from `from` (Y-m-d) on, with the summary of that period. */
+    public function index(Request $request, Equipment $equipment, SummarizeFuelConsumption $summarize): JsonResponse
     {
         Gate::authorize('view', $equipment);
+        $request->validate(['from' => ['nullable', 'date_format:Y-m-d']]);
+        $from = $request->filled('from') ? Carbon::createFromFormat('Y-m-d', $request->string('from')->toString())->startOfDay() : null;
         $equipment->loadMissing('category');
         $meterUnit = EquipmentCategory::fuelMeterUnit($equipment->category?->code) ?? 'hours';
 
         $logs = $equipment->fuelLogs()->with(['project', 'operator', 'createdBy'])->get();
-        $consumption = $summarize->handle($logs, $meterUnit);
+        $consumption = $summarize->handle($logs, $meterUnit, $from);
 
-        $data = $logs->reverse()->values()->map(function (EquipmentFuelLog $log) use ($consumption): EquipmentFuelLogResource {
-            $resource = new EquipmentFuelLogResource($log);
-            $resource->interval = $consumption['intervals'][$log->id] ?? null;
+        $data = $logs
+            ->filter(fn (EquipmentFuelLog $log): bool => $from === null || $log->filled_on->gte($from))
+            ->reverse()->values()->map(function (EquipmentFuelLog $log) use ($consumption): EquipmentFuelLogResource {
+                $resource = new EquipmentFuelLogResource($log);
+                $resource->interval = $consumption['intervals'][$log->id] ?? null;
 
-            return $resource;
-        });
+                return $resource;
+            });
 
         return response()->json([
             'data' => $data,

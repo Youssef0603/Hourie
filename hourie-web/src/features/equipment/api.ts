@@ -271,11 +271,13 @@ export async function getEquipmentFilterOptions(): Promise<EquipmentFilterOption
 }
 
 
+/** Fill-ups from `from` (Y-m-d) on, or all of them, with the summary of that period. */
 export async function listFuelLogs(
   equipmentId: number,
+  from: string | null = null,
 ): Promise<{ data: EquipmentFuelLog[]; summary: FuelSummary }> {
   return apiRequest<{ data: EquipmentFuelLog[]; summary: FuelSummary }>(
-    `/api/v1/equipment/${equipmentId}/fuel-logs`,
+    `/api/v1/equipment/${equipmentId}/fuel-logs${from ? `?from=${from}` : ''}`,
   )
 }
 
