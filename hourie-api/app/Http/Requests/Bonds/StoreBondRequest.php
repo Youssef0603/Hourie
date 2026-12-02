@@ -22,7 +22,7 @@ class StoreBondRequest extends FormRequest
             'location_id' => ['required', 'integer', Rule::exists('locations', 'id')->where(fn ($query) => $query->where('is_active', true)->whereNotNull('parent_id'))],
             'bond_type' => ['required', 'string', Rule::in(Bond::TYPES)],
             'issuer' => ['nullable', 'string', 'max:255'],
-            'amount' => ['required', 'numeric', 'min:0'],
+            'amount' => ['required', 'numeric', 'min:0', 'max:9999999999999'],
             'currency' => ['required', 'string', Rule::in(['XOF', 'EUR', 'USD'])],
             'issued_on' => ['nullable', 'date'],
             'expires_on' => ['nullable', 'date', 'after_or_equal:issued_on'],

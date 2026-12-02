@@ -48,7 +48,7 @@ class StoreEmployeeRequest extends FormRequest
             'create_account' => ['required', 'boolean'],
             'email' => ['nullable', 'string', 'email', 'max:255', 'unique:users,email'],
             'role' => [Rule::requiredIf($this->boolean('create_account')), 'nullable', Rule::enum(UserRole::class)->except(UserRole::GeneratorManager)],
-            'password' => [Rule::requiredIf($this->boolean('create_account')), 'nullable', 'string', Password::min(12), 'confirmed'],
+            'password' => [Rule::requiredIf($this->boolean('create_account')), 'nullable', 'string', 'max:255', Password::min(12), 'confirmed'],
         ];
     }
 

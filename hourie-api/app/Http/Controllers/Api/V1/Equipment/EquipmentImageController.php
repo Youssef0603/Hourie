@@ -56,6 +56,7 @@ class EquipmentImageController extends Controller
         return Storage::disk($image->disk)->response($image->path, $image->original_name, [
             'Content-Type' => $image->mime_type,
             'Cache-Control' => 'private, max-age=3600',
+            'X-Content-Type-Options' => 'nosniff',
         ]);
     }
 

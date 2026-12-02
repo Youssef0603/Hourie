@@ -43,7 +43,7 @@ class UpdateEquipmentRequest extends FormRequest
             'project_id' => ['sometimes', 'nullable', 'integer', Rule::exists('projects', 'id')->where('is_active', true)],
             'current_location_id' => ['sometimes', 'nullable', 'integer', Rule::exists('locations', 'id')->where('is_active', true)],
             'custodian_employee_id' => ['present', 'nullable', 'integer', Rule::exists('employees', 'id')->where('is_active', true)],
-            'observations' => ['present', 'nullable', 'string'],
+            'observations' => ['present', 'nullable', 'string', 'max:5000'],
         ];
 
         if (! $isGenerator) {
@@ -57,7 +57,7 @@ class UpdateEquipmentRequest extends FormRequest
 
             foreach ($fields as $field => $type) {
                 $rules['asset_details.'.$field] = match ($type) {
-                    'number' => ['sometimes', 'nullable', 'numeric', 'min:0'],
+                    'number' => ['sometimes', 'nullable', 'numeric', 'min:0', 'max:999999999999'],
                     'date' => ['sometimes', 'nullable', 'date_format:Y-m-d'],
                     default => ['sometimes', 'nullable', 'string', 'max:255'],
                 };

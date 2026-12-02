@@ -68,7 +68,8 @@ class EmployeeResource extends JsonResource
                 'started_on' => $assignment->started_on?->format('Y-m-d'),
                 'ended_on' => $assignment->ended_on?->format('Y-m-d'),
             ])->values()),
-            'health_insurance_policies' => $this->whenLoaded('insurancePolicies', fn () => $this->insurancePolicies->map(fn ($policy) => [
+            // Health cover is personal data too: same audience as the passport.
+            'health_insurance_policies' => $this->when($canSeePersonalData, fn () => $this->whenLoaded('insurancePolicies', fn () => $this->insurancePolicies->map(fn ($policy) => [
                 'id' => $policy->id,
                 'policy_number' => $policy->policy_number,
                 'source' => $policy->source,
@@ -76,7 +77,7 @@ class EmployeeResource extends JsonResource
                 'ends_on' => $policy->ends_on?->format('Y-m-d'),
                 'cancelled_on' => $policy->cancelled_on?->format('Y-m-d'),
                 'total_amount' => $policy->total_amount,
-            ])),
+            ]))),
         ];
     }
 }

@@ -264,7 +264,7 @@ export function FuelSection({
                 options={employees.map((employee) => ({ value: String(employee.id), label: employee.name }))}
               />
             </label>
-            <label className="field-wide"><span>{fr.equipment.observations}</span><textarea rows={2} value={form.notes} onChange={(event) => update('notes', event.target.value)} /></label>
+            <label className="field-wide"><span>{fr.equipment.observations}</span><textarea maxLength={2000} rows={2} value={form.notes} onChange={(event) => update('notes', event.target.value)} /></label>
           </div>
           <div className="maintenance-form-actions">
             <button className="primary-button save-button" type="submit" disabled={isSaving}>

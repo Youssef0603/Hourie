@@ -271,7 +271,7 @@ export function TemporaryAdmissionForm({
               {operationPhrase("Observations")}
             </h3>
             <label className="insurance-form-notes">
-              <textarea name="notes" defaultValue={item?.notes ?? ""} />
+              <textarea maxLength={5000} name="notes" defaultValue={item?.notes ?? ""} />
             </label>
           </section>
         </form>

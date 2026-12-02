@@ -29,7 +29,7 @@ export function EquipmentCoverageDetails({
 }) {
   return (
     <>
-      {showInsurance && (
+      {showInsurance && equipment.insurance_policies && (
         <EquipmentDetailSection title={t("Assurance")} icon="invoice" defaultOpen={equipment.insurance_policies.length > 0}>
           <EquipmentInsuranceCoverage
             policies={equipment.insurance_policies}
@@ -37,12 +37,14 @@ export function EquipmentCoverageDetails({
           />
         </EquipmentDetailSection>
       )}
-      <EquipmentDetailSection title={t("Admission temporaire")} icon="identification" defaultOpen={equipment.temporary_admissions.length > 0}>
-        <EquipmentTemporaryAdmissions
-          admissions={equipment.temporary_admissions}
-          onOpenAdmission={readOnly ? undefined : (id) => onOpenRecord({ type: "temporary-admission", id })}
-        />
-      </EquipmentDetailSection>
+      {equipment.temporary_admissions && (
+        <EquipmentDetailSection title={t("Admission temporaire")} icon="identification" defaultOpen={equipment.temporary_admissions.length > 0}>
+          <EquipmentTemporaryAdmissions
+            admissions={equipment.temporary_admissions}
+            onOpenAdmission={readOnly ? undefined : (id) => onOpenRecord({ type: "temporary-admission", id })}
+          />
+        </EquipmentDetailSection>
+      )}
     </>
   );
 }
@@ -108,7 +110,7 @@ export function EquipmentTemporaryAdmissions({
   admissions,
   onOpenAdmission,
 }: {
-  admissions: Equipment["temporary_admissions"];
+  admissions: NonNullable<Equipment["temporary_admissions"]>;
   onOpenAdmission?: (admissionId: number) => void;
 }) {
   if (!admissions.length) {
@@ -154,7 +156,7 @@ export function EquipmentTemporaryAdmissions({
   );
 }
 
-function temporaryAdmissionStatusLabel(status: Equipment["temporary_admissions"][number]["status"]) {
+function temporaryAdmissionStatusLabel(status: NonNullable<Equipment["temporary_admissions"]>[number]["status"]) {
   return t({
     active: "Active",
     returned: "Retournée",

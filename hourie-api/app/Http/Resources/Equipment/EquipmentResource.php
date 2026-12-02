@@ -18,6 +18,8 @@ class EquipmentResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
+        $hidesCoverage = (bool) $request->user()?->role->isSiteScoped();
+
         return [
             ...(new EquipmentSummaryResource($this->resource))->toArray($request),
             'observations' => $this->observations,
@@ -80,7 +82,8 @@ class EquipmentResource extends JsonResource
                 ],
                 'created_at' => $document->created_at->toISOString(),
             ])),
-            'insurance_policies' => $this->whenLoaded('insurancePolicies', fn () => $this->insurancePolicies->map(fn ($policy) => [
+            // Insurance and customs are closed modules for a Chef de chantier.
+            'insurance_policies' => $this->when(! $hidesCoverage, fn () => $this->whenLoaded('insurancePolicies', fn () => $this->insurancePolicies->map(fn ($policy) => [
                 'id' => $policy->id,
                 'policy_number' => $policy->policy_number,
                 'source' => $policy->source,
@@ -95,8 +98,8 @@ class EquipmentResource extends JsonResource
                     'mime_type' => $document->mime_type,
                     'size_bytes' => $document->size_bytes,
                 ]),
-            ])),
-            'temporary_admissions' => $this->whenLoaded('temporaryAdmissions', fn () => $this->temporaryAdmissions->map(function ($admission) {
+            ]))),
+            'temporary_admissions' => $this->when(! $hidesCoverage, fn () => $this->whenLoaded('temporaryAdmissions', fn () => $this->temporaryAdmissions->map(function ($admission) {
                 $expiresOn = $admission->expiresOn();
                 $status = in_array($admission->status, ['returned', 'cleared'], true)
                     ? $admission->status
@@ -112,7 +115,7 @@ class EquipmentResource extends JsonResource
                     'cleared_on' => $admission->cleared_on?->format('Y-m-d'),
                     'customs_duty_amount' => $admission->customs_duty_amount,
                 ];
-            })),
+            }))),
             'changes' => $this->whenLoaded('changes', fn () => $this->changesPayload()),
         ];
     }

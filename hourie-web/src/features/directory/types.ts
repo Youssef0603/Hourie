@@ -79,7 +79,8 @@ export type EmployeeDetails = Employee & {
     started_on: string | null
     ended_on: string | null
   }>
-  health_insurance_policies: Array<{
+  /** Personal data: sent only to those who manage accounts. */
+  health_insurance_policies?: Array<{
     id: number
     policy_number: string
     source: string | null

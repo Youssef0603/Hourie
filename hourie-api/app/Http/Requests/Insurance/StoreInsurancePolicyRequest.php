@@ -19,9 +19,9 @@ class StoreInsurancePolicyRequest extends FormRequest
             'insurance_type' => ['required', 'string', Rule::in(InsurancePolicy::TYPES)],
             'policy_number' => ['required', 'string', 'max:255'],
             'starts_on' => ['nullable', 'date'], 'ends_on' => ['nullable', 'date', 'after_or_equal:starts_on'],
-            'net_premium' => ['nullable', 'numeric', 'min:0'], 'accessories_amount' => ['nullable', 'numeric', 'min:0'],
-            'tax_amount' => ['nullable', 'numeric', 'min:0'], 'policy_cost' => ['nullable', 'numeric', 'min:0'],
-            'total_amount' => ['nullable', 'numeric', 'min:0'], 'coverage_amount' => ['nullable', 'numeric', 'min:0'],
+            'net_premium' => ['nullable', 'numeric', 'min:0', 'max:9999999999999'], 'accessories_amount' => ['nullable', 'numeric', 'min:0', 'max:9999999999999'],
+            'tax_amount' => ['nullable', 'numeric', 'min:0', 'max:9999999999999'], 'policy_cost' => ['nullable', 'numeric', 'min:0', 'max:9999999999999'],
+            'total_amount' => ['nullable', 'numeric', 'min:0', 'max:9999999999999'], 'coverage_amount' => ['nullable', 'numeric', 'min:0', 'max:9999999999999'],
             'invoice_number' => ['nullable', 'string', 'max:255'], 'territory' => ['nullable', 'string', 'max:255'],
             'insured_situation' => ['nullable', 'string', 'max:255'], 'project_id' => ['nullable', 'integer', 'exists:projects,id'],
             'location_id' => [

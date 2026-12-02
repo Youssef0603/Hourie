@@ -91,6 +91,7 @@ class UpdateEmployeeRequest extends FormRequest
                 Rule::requiredIf($employee?->user_id === null && (($this->has('has_access') && $hasAccess) || $this->filled('username'))),
                 'nullable',
                 'string',
+                'max:255',
                 Password::min(12),
                 'confirmed',
             ],

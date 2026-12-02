@@ -135,7 +135,7 @@ class TemporaryAdmissionController extends Controller
         $request->validate([
             'cleared_on' => $clearedOnRules,
             'clearance_reference' => ['nullable', 'string', 'max:255'],
-            'customs_duty_amount' => ['required', 'numeric', 'min:0'],
+            'customs_duty_amount' => ['required', 'numeric', 'min:0', 'max:9999999999999'],
         ]);
         $temporaryAdmission->update([
             'status' => 'cleared',
@@ -151,7 +151,7 @@ class TemporaryAdmissionController extends Controller
     public function storeDocument(Request $request, TemporaryAdmission $temporaryAdmission)
     {
         abort_unless($request->user()?->role->canManageTemporaryAdmissions(), 403);
-        $validated = $request->validate(['document' => ['required', 'file', 'mimes:pdf', 'max:10240'], 'document_type' => ['required', Rule::in(TemporaryAdmissionDocument::TYPES)], 'document_date' => ['nullable', 'date', 'required_if:document_type,initial,admission'], 'validity_months' => ['nullable', 'integer', 'min:1', 'max:120', 'required_if:document_type,admission']]);
+        $validated = $request->validate(['document' => ['required', 'file', 'mimes:pdf', 'extensions:pdf', 'max:10240'], 'document_type' => ['required', Rule::in(TemporaryAdmissionDocument::TYPES)], 'document_date' => ['nullable', 'date', 'required_if:document_type,initial,admission'], 'validity_months' => ['nullable', 'integer', 'min:1', 'max:120', 'required_if:document_type,admission']]);
         if ($validated['document_type'] === 'admission' && in_array($temporaryAdmission->status, ['returned', 'cleared'], true)) {
             throw ValidationException::withMessages(['document' => [__('validation.admission_closed_no_document')]]);
         }
@@ -171,7 +171,11 @@ class TemporaryAdmissionController extends Controller
     {
         abort_unless($document->temporary_admission_id === $temporaryAdmission->id, 404);
 
-        return Storage::disk($document->disk)->response($document->path, $document->original_name, ['Content-Type' => $document->mime_type], 'inline');
+        return Storage::disk($document->disk)->response($document->path, $document->original_name, [
+            'Content-Type' => $document->mime_type,
+            'Cache-Control' => 'private, no-store',
+            'X-Content-Type-Options' => 'nosniff',
+        ], 'inline');
     }
 
     public function destroyDocument(Request $request, TemporaryAdmission $temporaryAdmission, TemporaryAdmissionDocument $document)

@@ -140,7 +140,7 @@ export function AssetForm({ categoryCode, language, options, equipment, onSaved,
           {hasAirConditioning && <div className="bungalow-air-conditioning-fields"><label><span>{fr.assets.airConditioningBrand}</span><input value={airConditioningBrand} onChange={(event) => setAirConditioningBrand(event.target.value)} /></label><label><span>{fr.assets.airConditioningPower}</span><input inputMode="decimal" value={airConditioningPower} onChange={(event) => setAirConditioningPower(event.target.value)} placeholder="1,5" /></label></div>}
         </div>}
       </div></InventoryFormSection>}
-      <InventoryFormSection title={fr.equipment.observations} icon="note"><div className="maintenance-form-grid"><label className="field-wide"><span>{fr.equipment.observations}</span><textarea rows={3} value={form.observations} onChange={(event) => update('observations', event.target.value)} /></label></div></InventoryFormSection>
+      <InventoryFormSection title={fr.equipment.observations} icon="note"><div className="maintenance-form-grid"><label className="field-wide"><span>{fr.equipment.observations}</span><textarea maxLength={5000} rows={3} value={form.observations} onChange={(event) => update('observations', event.target.value)} /></label></div></InventoryFormSection>
     </div>
     {onCancel && !hideEditChrome && <div className="maintenance-form-actions"><button className="primary-button" type="submit" disabled={isSaving}>{fr.common.save}</button></div>}
   </form>

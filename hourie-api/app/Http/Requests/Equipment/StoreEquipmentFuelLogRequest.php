@@ -24,8 +24,8 @@ class StoreEquipmentFuelLogRequest extends FormRequest
         return [
             'filled_on' => ['required', 'date', 'before_or_equal:today'],
             'litres' => ['required', 'numeric', 'gt:0', 'max:100000'],
-            'unit_price' => ['nullable', 'numeric', 'min:0'],
-            'meter_reading' => ['required', 'numeric', 'min:0'],
+            'unit_price' => ['nullable', 'numeric', 'min:0', 'max:9999999999'],
+            'meter_reading' => ['required', 'numeric', 'min:0', 'max:9999999999'],
             'operator_employee_id' => ['nullable', 'integer', Rule::exists('employees', 'id')->where('is_active', true)],
             'notes' => ['nullable', 'string', 'max:2000'],
         ];

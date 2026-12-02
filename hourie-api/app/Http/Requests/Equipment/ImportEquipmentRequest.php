@@ -17,7 +17,7 @@ class ImportEquipmentRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'file' => ['required', 'file', 'mimes:xlsx', 'max:10240'],
+            'file' => ['required', 'file', 'mimes:xlsx', 'extensions:xlsx', 'max:10240'],
         ];
     }
 }

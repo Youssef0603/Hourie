@@ -161,7 +161,7 @@ export function PersonDetail({
           />
         )}
       </section>
-      <EquipmentDetailSection
+      {person.health_insurance_policies && <EquipmentDetailSection
         title={operationPhrase("Assurance")}
         icon="invoice"
         defaultOpen={person.health_insurance_policies.length > 0}
@@ -172,7 +172,7 @@ export function PersonDetail({
           emptyTitle={operationPhrase("Aucune assurance santé liée")}
           emptyDescription={operationPhrase("La police apparaîtra ici lorsque cette personne sera ajoutée à une assurance santé groupe.")}
         />
-      </EquipmentDetailSection>
+      </EquipmentDetailSection>}
     </div>
   );
 }

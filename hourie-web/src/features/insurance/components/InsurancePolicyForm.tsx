@@ -321,7 +321,7 @@ export function InsuranceAddPanel({
               {operationPhrase("Observations")}
             </h3>
             <label className="insurance-form-notes">
-              <textarea
+              <textarea maxLength={5000}
                 name="notes"
                 rows={2}
                 defaultValue={policy?.notes ?? ""}

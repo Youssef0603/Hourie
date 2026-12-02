@@ -182,8 +182,9 @@ export type Equipment = EquipmentSummary & {
   invoices: EquipmentInvoice[];
   vehicle_documents: EquipmentVehicleDocument[];
   generator_documents: EquipmentGeneratorDocument[];
-  insurance_policies: EquipmentInsurancePolicy[];
-  temporary_admissions: EquipmentTemporaryAdmission[];
+  /** Not sent to a Chef de chantier: insurance and customs are closed to them. */
+  insurance_policies?: EquipmentInsurancePolicy[];
+  temporary_admissions?: EquipmentTemporaryAdmission[];
 };
 
 export type EquipmentInsurancePolicy = {

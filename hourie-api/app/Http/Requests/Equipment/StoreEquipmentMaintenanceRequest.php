@@ -19,15 +19,15 @@ class StoreEquipmentMaintenanceRequest extends FormRequest
     {
         return [
             'maintenance_date' => ['required', 'date'],
-            'engine_hours' => ['nullable', 'numeric', 'min:0'],
-            'maintenance_interval_hours' => ['nullable', 'numeric', 'gt:0', 'required_with:engine_hours'],
+            'engine_hours' => ['nullable', 'numeric', 'min:0', 'max:9999999999'],
+            'maintenance_interval_hours' => ['nullable', 'numeric', 'gt:0', 'max:9999999999', 'required_with:engine_hours'],
             'intervention_type' => ['required', $this->maintenanceTypeRule()],
             'oil_changed' => ['nullable', 'boolean'],
             'oil_quantity_litres' => [
                 Rule::requiredIf(fn (): bool => $this->boolean('oil_changed')),
                 'nullable',
                 'numeric',
-                'min:0.01',
+                'min:0.01', 'max:99999999',
             ],
             'oil_filter_changed' => ['nullable', 'boolean'],
             'fuel_filter_changed' => ['nullable', 'boolean'],
@@ -42,9 +42,9 @@ class StoreEquipmentMaintenanceRequest extends FormRequest
             'technician_name' => ['nullable', 'string', 'max:255'],
             'external_technician_phone' => ['nullable', 'string', 'max:50', 'required_with:technician_name'],
             'next_maintenance_date' => ['nullable', 'date', 'after_or_equal:maintenance_date'],
-            'cost' => ['nullable', 'numeric', 'min:0'],
+            'cost' => ['nullable', 'numeric', 'min:0', 'max:999999999999'],
             'cost_currency' => ['nullable', 'string', 'size:3'],
-            'observations' => ['nullable', 'string'],
+            'observations' => ['nullable', 'string', 'max:5000'],
         ];
     }
 

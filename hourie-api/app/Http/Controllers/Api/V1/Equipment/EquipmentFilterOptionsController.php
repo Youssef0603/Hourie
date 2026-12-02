@@ -9,6 +9,8 @@ use App\Models\Equipment;
 use App\Models\EquipmentCategory;
 use App\Models\Location;
 use App\Models\Project;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -31,6 +33,7 @@ class EquipmentFilterOptionsController extends Controller
 
         Equipment::query()
             ->where('is_active', true)
+            ->when($onlyProjectIds !== null, fn ($query) => $this->onSites($query, $onlyProjectIds))
             ->with('category:id,code')
             ->get(['id', 'equipment_category_id', 'brand', 'asset_details'])
             ->each(function (Equipment $equipment) use (&$assetFilterValues, $assetFilterFields): void {
@@ -61,7 +64,9 @@ class EquipmentFilterOptionsController extends Controller
                 'categories' => EquipmentCategory::query()
                     ->select(['id', 'code', 'name'])
                     ->withCount([
-                        'equipment as equipment_count' => fn ($query) => $query->where('is_active', true),
+                        'equipment as equipment_count' => fn ($query) => $query
+                            ->where('is_active', true)
+                            ->when($onlyProjectIds !== null, fn ($query) => $this->onSites($query, $onlyProjectIds)),
                     ])
                     ->orderBy('name')
                     ->get(),
@@ -77,8 +82,13 @@ class EquipmentFilterOptionsController extends Controller
                     ->when($onlyProjectIds !== null, fn ($query) => $query->whereIn('project_id', $onlyProjectIds))
                     ->orderBy('name')
                     ->get(['id', 'project_id', 'parent_id', 'name', 'location_type']),
+                // A Chef de chantier picks among the people of his own sites.
                 'employees' => Employee::query()
                     ->where('is_active', true)
+                    ->when($onlyProjectIds !== null, fn ($query) => $query->whereHas(
+                        'currentProjectAssignments',
+                        fn ($assignment) => $assignment->whereIn('project_id', $onlyProjectIds),
+                    ))
                     ->orderBy('name')
                     ->get(['id', 'name']),
                 'fuel_types' => CatalogOption::query()->where('group', 'fuel_type')->where('is_active', true)->orderBy('sort_order')->pluck('code')->values(),
@@ -86,5 +96,16 @@ class EquipmentFilterOptionsController extends Controller
                 'asset_filter_values' => $assetFilterValues,
             ],
         ]);
+    }
+
+    /**
+     * Equipment currently assigned to one of these sites.
+     *
+     * @param  Builder<Equipment>|Relation<Equipment, mixed, mixed>  $query
+     * @param  list<int>  $projectIds
+     */
+    private function onSites(Builder|Relation $query, array $projectIds): void
+    {
+        $query->whereHas('currentProjectAssignment', fn ($assignment) => $assignment->whereIn('project_id', $projectIds));
     }
 }

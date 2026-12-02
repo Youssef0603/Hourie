@@ -24,7 +24,7 @@ class StoreSiteRequest extends FormRequest
             'address' => ['nullable', 'string', 'max:255'],
             'start_date' => ['nullable', 'date'],
             'expected_end_date' => ['nullable', 'date', 'after_or_equal:start_date'],
-            'notes' => ['nullable', 'string'],
+            'notes' => ['nullable', 'string', 'max:5000'],
             'locations' => ['present', 'array', 'max:20'],
             'locations.*' => ['required', 'string', 'max:255', 'distinct:ignore_case'],
         ];

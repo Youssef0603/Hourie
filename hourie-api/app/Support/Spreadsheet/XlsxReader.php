@@ -283,7 +283,9 @@ class XlsxReader
             libxml_use_internal_errors($previousErrorHandling);
         }
 
-        if (! $loaded) {
+        // A workbook never carries a DTD; refuse one even when the text check above
+        // missed it (another encoding), so no entity can ever be expanded.
+        if (! $loaded || $document->doctype !== null) {
             throw new RuntimeException(__('imports.errors.invalid_workbook'));
         }
 

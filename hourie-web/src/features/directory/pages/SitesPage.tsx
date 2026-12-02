@@ -162,7 +162,7 @@ export function SitesPage({ canAdd, onOpenSite, onOpenInsurance, onOpenBonds, on
             </div></section>
             <section className="asset-form-section"><div className="asset-form-section-heading site-locations-section-heading"><div><strong>{fr.directory.initialLocations}</strong></div><button className="site-add-location-button" type="button" onClick={() => setLocations((current) => [...current, ''])}><ActionIcon name="add" />{fr.directory.addLocation}</button></div><div className="maintenance-form-grid site-form-grid">
               <div className="site-location-list field-wide">{locations.map((location, index) => <div className="site-location-input" key={index}><input required aria-label={`${fr.directory.locationName} ${index + 1}`} placeholder={fr.directory.locationName} value={location} onChange={(event) => updateLocation(index, event.target.value)} /><button type="button" onClick={() => removeLocation(index)} aria-label={fr.common.delete}><ActionIcon name="close" /></button></div>)}</div>
-              <label className="field-wide"><span>{fr.directory.siteNotes}</span><textarea rows={3} value={notes} onChange={(event) => setNotes(event.target.value)} /></label>
+              <label className="field-wide"><span>{fr.directory.siteNotes}</span><textarea maxLength={5000} rows={3} value={notes} onChange={(event) => setNotes(event.target.value)} /></label>
             </div></section></div>
             <div className="maintenance-form-actions"><button className="primary-button save-button" type="submit">{fr.common.save}</button></div>
           </form>

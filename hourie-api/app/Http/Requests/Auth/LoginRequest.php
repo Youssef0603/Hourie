@@ -5,11 +5,15 @@ namespace App\Http\Requests\Auth;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class LoginRequest extends FormRequest
 {
+    /** A hash of a random password nobody knows, checked when the account doesn't exist. */
+    private const DUMMY_HASH = '$2y$12$yY5iMh7Dx7SekZ8axY3GvuQTdSbOs1/WOzV1yKdSz/ausZVtP/WOq';
+
     /**
      * Determine if the user is authorized to make this request.
      */
@@ -27,7 +31,7 @@ class LoginRequest extends FormRequest
     {
         return [
             'login' => ['required', 'string', 'max:255'],
-            'password' => ['required', 'string'],
+            'password' => ['required', 'string', 'max:255'],
             'remember' => ['sometimes', 'boolean'],
         ];
     }
@@ -47,6 +51,10 @@ class LoginRequest extends FormRequest
         );
 
         if (! $authenticated) {
+            // Unknown accounts skip the password hash; hash anyway so the answer
+            // takes as long as for a real account and gives no hint which exist.
+            Hash::check($this->string('password')->toString(), self::DUMMY_HASH);
+
             throw ValidationException::withMessages([
                 'login' => [__('auth.failed')],
             ]);
