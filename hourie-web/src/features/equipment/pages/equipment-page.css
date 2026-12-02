@@ -6498,7 +6498,7 @@ html[dir="rtl"] .maintenance-form-grid select {
 
 .fuel-summary .fuel-summary-main strong {
   color: var(--color-primary-dark);
-  font-size: 0.9rem;
+  font-size: 0.82rem;
 }
 
 .fuel-summary .fuel-summary-main small {
@@ -6708,10 +6708,6 @@ html[dir="rtl"] .maintenance-form-grid select {
 .fuel-summary > div.overdue strong,
 .fuel-summary > div.overdue small {
   color: var(--color-primary-dark);
-}
-
-.fuel-summary .status-badge {
-  font-size: 0.6rem;
 }
 
 .maintenance-table .maintenance-operations-cell {

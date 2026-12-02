@@ -15,7 +15,7 @@ import type {
 import { LoadingSpinner } from '../../../shared/components/LoadingSpinner'
 import { SearchableSelect } from '../../../shared/components/SearchableSelect'
 import { EmptyState } from '../../../shared/components/EmptyState'
-import { catalogBadgeStyle, catalogLabel, catalogOptions } from '../catalogs'
+import { catalogLabel, catalogOptions } from '../catalogs'
 import { counterUnitLabel, maintenanceOperationLabel, maintenanceProfile } from '../maintenance'
 import { MaintenanceLogsDialog } from './MaintenanceLogsDialog'
 
@@ -322,7 +322,7 @@ function MaintenanceSummary({ equipment, unit, catalogs }: { equipment: Equipmen
       <div className="fuel-summary-main">
         <span>{t('Dernière intervention')}</span>
         <strong>{formatDate(latest.maintenance_date)}</strong>
-        <small><span className="status-badge" style={catalogBadgeStyle(catalogs, 'maintenance_type', latest.intervention_type)}>{catalogLabel(catalogs, 'maintenance_type', latest.intervention_type)}</span></small>
+        <small>{catalogLabel(catalogs, 'maintenance_type', latest.intervention_type)}</small>
       </div>
       <div className={isOverdue ? 'overdue' : undefined}>
         <span>{t('Prochaine maintenance')}</span>
