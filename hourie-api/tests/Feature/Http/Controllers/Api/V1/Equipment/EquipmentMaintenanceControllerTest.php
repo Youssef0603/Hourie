@@ -4,6 +4,7 @@ use App\Enums\EquipmentChangeType;
 use App\Enums\UserRole;
 use App\Models\Employee;
 use App\Models\Equipment;
+use App\Models\EquipmentCategory;
 use App\Models\EquipmentMaintenance;
 use App\Models\User;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
@@ -172,4 +173,45 @@ it('shows complete maintenance history in equipment details', function () {
         ->assertJsonPath('data.maintenances.0.id', $maintenance->id)
         ->assertJsonPath('data.maintenances.0.battery_serviced', true)
         ->assertJsonPath('data.maintenances.0.observations', 'Entretien préventif terminé.');
+});
+
+it('counts a truck maintenance in km with its tyres and brakes checks', function () {
+    $category = EquipmentCategory::query()->firstWhere('code', 'truck_dumper')
+        ?? EquipmentCategory::factory()->create(['code' => 'truck_dumper']);
+    $truck = Equipment::factory()->create(['equipment_category_id' => $category->id]);
+
+    $this->actingAs(User::factory()->create(['role' => UserRole::Mechanic]), 'web')
+        ->postJson("/api/v1/equipment/{$truck->id}/maintenances", [
+            'maintenance_date' => '2026-11-20',
+            'intervention_type' => 'mechanical',
+            'engine_hours' => 25000,
+            'maintenance_interval_hours' => 10000,
+            'tyres_serviced' => true,
+            'brakes_serviced' => false,
+        ])
+        ->assertCreated()
+        ->assertJsonPath('data.meter_unit', 'km')
+        ->assertJsonPath('data.next_maintenance_engine_hours', '35000.00')
+        ->assertJsonPath('data.tyres_serviced', true)
+        ->assertJsonPath('data.brakes_serviced', false);
+});
+
+it('keeps no counter for a container maintenance', function () {
+    $category = EquipmentCategory::query()->firstWhere('code', 'portacabin')
+        ?? EquipmentCategory::factory()->create(['code' => 'portacabin']);
+    $container = Equipment::factory()->create(['equipment_category_id' => $category->id]);
+
+    $this->actingAs(User::factory()->create(['role' => UserRole::EquipmentManager]), 'web')
+        ->postJson("/api/v1/equipment/{$container->id}/maintenances", [
+            'maintenance_date' => '2026-11-20',
+            'intervention_type' => 'electrical',
+            'engine_hours' => 120,
+            'maintenance_interval_hours' => 50,
+            'cost' => 45000,
+        ])
+        ->assertCreated()
+        ->assertJsonPath('data.meter_unit', null)
+        ->assertJsonPath('data.engine_hours', null)
+        ->assertJsonPath('data.next_maintenance_engine_hours', null)
+        ->assertJsonPath('data.cost', '45000.00');
 });

@@ -6700,3 +6700,21 @@ html[dir="rtl"] .maintenance-form-grid select {
   stroke: currentColor;
   stroke-width: 1.6;
 }
+
+.fuel-summary > div.overdue {
+  border-color: var(--color-primary);
+}
+
+.fuel-summary > div.overdue strong,
+.fuel-summary > div.overdue small {
+  color: var(--color-primary-dark);
+}
+
+.fuel-summary .status-badge {
+  font-size: 0.6rem;
+}
+
+.maintenance-table .maintenance-operations-cell {
+  max-width: 14rem;
+  white-space: normal;
+}

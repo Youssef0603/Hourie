@@ -14,6 +14,7 @@ class EquipmentMaintenanceResource extends JsonResource
             'id' => $this->id,
             'maintenance_date' => $this->maintenance_date?->format('Y-m-d'),
             'engine_hours' => $this->engine_hours,
+            'meter_unit' => $this->meter_unit,
             'maintenance_interval_hours' => $this->maintenance_interval_hours,
             'next_maintenance_engine_hours' => $this->next_maintenance_engine_hours,
             'intervention_type' => $this->intervention_type,
@@ -24,6 +25,10 @@ class EquipmentMaintenanceResource extends JsonResource
             'air_filter_changed' => $this->air_filter_changed,
             'battery_serviced' => $this->battery_serviced,
             'coolant_serviced' => $this->coolant_serviced,
+            'tyres_serviced' => $this->tyres_serviced,
+            'brakes_serviced' => $this->brakes_serviced,
+            'hydraulic_oil_changed' => $this->hydraulic_oil_changed,
+            'greasing_done' => $this->greasing_done,
             'technician' => $this->whenLoaded('technician', fn () => $this->technician === null ? null : [
                 'id' => $this->technician->id,
                 'name' => $this->technician->name,

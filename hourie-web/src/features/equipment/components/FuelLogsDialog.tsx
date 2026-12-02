@@ -64,8 +64,8 @@ export function FuelLogsDialog({
                 <th>{t('Litres')}</th>
                 <th>{km ? 'km/L' : 'L/h'}</th>
                 <th>{t('Coût')}</th>
-                <th>{km ? t('Chauffeur') : t('Opérateur')}</th>
-                <th>{t('Chantier')}</th>
+                <th className="fuel-text-cell">{km ? t('Chauffeur') : t('Opérateur')}</th>
+                <th className="fuel-text-cell">{t('Chantier')}</th>
                 {canManage && <th aria-label={t('Actions')} />}
               </tr>
             </thead>

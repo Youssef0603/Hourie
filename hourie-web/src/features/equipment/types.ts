@@ -72,7 +72,9 @@ export type GeneratorDetails = {
 export type EquipmentMaintenance = {
   id: number;
   maintenance_date: string;
+  /** Counter reading, in meter_unit (km for vehicles, hours for machines). */
   engine_hours: string | null;
+  meter_unit: FuelMeterUnit | null;
   maintenance_interval_hours: string | null;
   next_maintenance_engine_hours: string | null;
   intervention_type: MaintenanceType;
@@ -83,6 +85,10 @@ export type EquipmentMaintenance = {
   air_filter_changed: boolean | null;
   battery_serviced: boolean | null;
   coolant_serviced: boolean | null;
+  tyres_serviced: boolean | null;
+  brakes_serviced: boolean | null;
+  hydraulic_oil_changed: boolean | null;
+  greasing_done: boolean | null;
   technician: NamedReference | null;
   technician_name: string | null;
   external_technician_phone: string | null;
@@ -154,9 +160,14 @@ export type MaintenancePayload = {
   air_filter_changed: boolean | null;
   battery_serviced: boolean | null;
   coolant_serviced: boolean | null;
+  tyres_serviced: boolean | null;
+  brakes_serviced: boolean | null;
+  hydraulic_oil_changed: boolean | null;
+  greasing_done: boolean | null;
   technician_employee_id: number | null;
   technician_name: string | null;
   external_technician_phone: string | null;
+  next_maintenance_date: string | null;
   cost: number | null;
   cost_currency: string | null;
   observations: string | null;

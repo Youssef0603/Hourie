@@ -9,6 +9,7 @@ use App\Http\Requests\Equipment\StoreEquipmentMaintenanceRequest;
 use App\Http\Requests\Equipment\UpdateEquipmentMaintenanceRequest;
 use App\Http\Resources\Equipment\EquipmentMaintenanceResource;
 use App\Models\Equipment;
+use App\Models\EquipmentCategory;
 use App\Models\EquipmentChange;
 use App\Models\EquipmentMaintenance;
 use Illuminate\Http\Response;
@@ -22,7 +23,7 @@ class EquipmentMaintenanceController extends Controller
         Equipment $equipment,
     ): EquipmentMaintenanceResource {
         $maintenance = DB::transaction(function () use ($equipment, $request): EquipmentMaintenance {
-            $data = $this->withCompanyCurrency($request->validated());
+            $data = $this->withCompanyCurrency($request->validated(), $equipment);
             $maintenance = $equipment->maintenances()->create([
                 ...$data,
                 'created_by_user_id' => $request->user()->id,
@@ -45,7 +46,7 @@ class EquipmentMaintenanceController extends Controller
 
         DB::transaction(function () use ($equipment, $maintenance, $request): void {
             $previousValues = $maintenance->toArray();
-            $maintenance->update($this->withCompanyCurrency($request->validated()));
+            $maintenance->update($this->withCompanyCurrency($request->validated(), $equipment));
             $this->recordChange($equipment, $request->user()->id, EquipmentChangeType::MaintenanceUpdated, $previousValues, $maintenance->fresh()->toArray());
         });
 
@@ -74,8 +75,15 @@ class EquipmentMaintenanceController extends Controller
     /** @param array<string, mixed> $data
      * @return array<string, mixed>
      */
-    private function withCompanyCurrency(array $data): array
+    private function withCompanyCurrency(array $data, Equipment $equipment): array
     {
+        $meterUnit = EquipmentCategory::maintenanceMeterUnit($equipment->loadMissing('category')->category?->code);
+        $data['meter_unit'] = $meterUnit;
+        if ($meterUnit === null) {
+            // No engine, no counter: a container or formwork has no hours or km.
+            $data['engine_hours'] = null;
+            $data['maintenance_interval_hours'] = null;
+        }
         $data['cost_currency'] = isset($data['cost']) ? 'XOF' : null;
         $data['oil_quantity_litres'] = ($data['oil_changed'] ?? null) === true
             ? ($data['oil_quantity_litres'] ?? null)

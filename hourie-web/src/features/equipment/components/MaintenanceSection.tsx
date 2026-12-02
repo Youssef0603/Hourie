@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { fr } from '../../../i18n/fr'
-import { operationPhrase as t } from '../../../i18n/operations'
+import { localized, operationPhrase as t } from '../../../i18n/operations'
 import { ApiError } from '../../../shared/api/http'
 import { ActionIcon } from '../../../shared/components/ActionIcon'
-import { formatMoney } from '../../../shared/format'
+import { formatAmount, formatDate, formatMoney } from '../../../shared/format'
 import { deleteMaintenance, saveMaintenance } from '../api'
 import type {
   Equipment,
@@ -16,9 +16,12 @@ import { LoadingSpinner } from '../../../shared/components/LoadingSpinner'
 import { SearchableSelect } from '../../../shared/components/SearchableSelect'
 import { EmptyState } from '../../../shared/components/EmptyState'
 import { catalogBadgeStyle, catalogLabel, catalogOptions } from '../catalogs'
+import { counterUnitLabel, maintenanceOperationLabel, maintenanceProfile } from '../maintenance'
+import { MaintenanceLogsDialog } from './MaintenanceLogsDialog'
 
 type MaintenanceSectionProps = {
   equipment: Equipment
+  categoryCode: string
   employees: EquipmentFilterOptions['employees']
   canManage: boolean
   canDelete: boolean
@@ -39,9 +42,14 @@ type FormState = {
   air_filter_changed: string
   battery_serviced: string
   coolant_serviced: string
+  tyres_serviced: string
+  brakes_serviced: string
+  hydraulic_oil_changed: string
+  greasing_done: string
   technician_employee_id: string
   technician_name: string
   external_technician_phone: string
+  next_maintenance_date: string
   cost: string
   observations: string
 }
@@ -58,9 +66,14 @@ const emptyForm: FormState = {
   air_filter_changed: '',
   battery_serviced: '',
   coolant_serviced: '',
+  tyres_serviced: '',
+  brakes_serviced: '',
+  hydraulic_oil_changed: '',
+  greasing_done: '',
   technician_employee_id: '',
   technician_name: '',
   external_technician_phone: '',
+  next_maintenance_date: '',
   cost: '',
   observations: '',
 }
@@ -91,25 +104,22 @@ function maintenanceForm(maintenance: EquipmentMaintenance): FormState {
     air_filter_changed: maintenance.air_filter_changed === null ? '' : String(maintenance.air_filter_changed),
     battery_serviced: maintenance.battery_serviced === null ? '' : String(maintenance.battery_serviced),
     coolant_serviced: maintenance.coolant_serviced === null ? '' : String(maintenance.coolant_serviced),
+    tyres_serviced: maintenance.tyres_serviced === null ? '' : String(maintenance.tyres_serviced),
+    brakes_serviced: maintenance.brakes_serviced === null ? '' : String(maintenance.brakes_serviced),
+    hydraulic_oil_changed: maintenance.hydraulic_oil_changed === null ? '' : String(maintenance.hydraulic_oil_changed),
+    greasing_done: maintenance.greasing_done === null ? '' : String(maintenance.greasing_done),
     technician_employee_id: maintenance.technician ? String(maintenance.technician.id) : '',
     technician_name: maintenance.technician_name ?? '',
     external_technician_phone: maintenance.external_technician_phone ?? '',
+    next_maintenance_date: maintenance.next_maintenance_date ?? '',
     cost: maintenance.cost ?? '',
     observations: maintenance.observations ?? '',
   }
 }
 
-function answer(value: boolean | null) {
-  if (value === null) return fr.common.notProvided
-  return value ? fr.common.yes : fr.common.no
-}
-
-function value(value: string | null) {
-  return value || fr.common.notProvided
-}
-
 export function MaintenanceSection({
   equipment,
+  categoryCode,
   employees,
   canManage,
   canDelete,
@@ -120,9 +130,9 @@ export function MaintenanceSection({
   const [showForm, setShowForm] = useState(false)
   const [editingId, setEditingId] = useState<number | undefined>()
   const [technicianMode, setTechnicianMode] = useState<'internal' | 'external'>('internal')
-  const [expandedIds, setExpandedIds] = useState<Set<number>>(
-    () => new Set(equipment.maintenances[0] ? [equipment.maintenances[0].id] : []),
-  )
+  const [showLogs, setShowLogs] = useState(false)
+  const profile = maintenanceProfile(categoryCode)
+  const unit = counterUnitLabel(profile.unit)
   const [form, setForm] = useState<FormState>(emptyForm)
   const [isSaving, setIsSaving] = useState(false)
   const [formError, setFormError] = useState<string | null>(null)
@@ -142,21 +152,12 @@ export function MaintenanceSection({
   }
 
   function startEdit(maintenance: EquipmentMaintenance) {
-    setExpandedIds((current) => new Set(current).add(maintenance.id))
+    setShowLogs(false)
     setEditingId(maintenance.id)
     setForm(maintenanceForm(maintenance))
     setFormError(null)
     setTechnicianMode(maintenance.technician ? 'internal' : 'external')
     setShowForm(true)
-  }
-
-  function toggleMaintenance(maintenanceId: number) {
-    setExpandedIds((current) => {
-      const next = new Set(current)
-      if (next.has(maintenanceId)) next.delete(maintenanceId)
-      else next.add(maintenanceId)
-      return next
-    })
   }
 
   function closeForm() {
@@ -189,9 +190,14 @@ export function MaintenanceSection({
       air_filter_changed: nullableBoolean(form.air_filter_changed),
       battery_serviced: nullableBoolean(form.battery_serviced),
       coolant_serviced: nullableBoolean(form.coolant_serviced),
+      tyres_serviced: nullableBoolean(form.tyres_serviced),
+      brakes_serviced: nullableBoolean(form.brakes_serviced),
+      hydraulic_oil_changed: nullableBoolean(form.hydraulic_oil_changed),
+      greasing_done: nullableBoolean(form.greasing_done),
       technician_employee_id: form.technician_employee_id === '' ? null : Number(form.technician_employee_id),
       technician_name: form.technician_employee_id === '' ? nullableString(form.technician_name) : null,
       external_technician_phone: form.technician_employee_id === '' ? nullableString(form.external_technician_phone) : null,
+      next_maintenance_date: form.next_maintenance_date || null,
       cost: nullableNumber(form.cost),
       cost_currency: form.cost === '' ? null : 'XOF',
       observations: nullableString(form.observations),
@@ -246,20 +252,16 @@ export function MaintenanceSection({
           <div className="maintenance-form-heading"><strong>{editingId ? fr.maintenance.editTitle : fr.maintenance.addTitle}</strong><button type="button" onClick={closeForm} aria-label={fr.common.close}><ActionIcon name="close" /></button></div>
           <div className="maintenance-form-grid">
             <label><span>{fr.maintenance.date}</span><input required type="date" value={form.maintenance_date} onChange={(event) => update('maintenance_date', event.target.value)} /></label>
-            <label><span>{fr.equipment.engineHours}</span><input min="0" step="0.01" type="number" value={form.engine_hours} onChange={(event) => update('engine_hours', event.target.value)} placeholder="1250,50" /></label>
-            <label><span>{t('Intervalle d’entretien (h)')}</span><input required={form.engine_hours !== ''} min="0.01" step="0.01" type="number" value={form.maintenance_interval_hours} onChange={(event) => update('maintenance_interval_hours', event.target.value)} placeholder={t('Selon le manuel')} /></label>
+            {profile.unit !== null && <>
+              <label><span>{profile.unit === 'km' ? t('Kilométrage (km)') : fr.equipment.engineHours}</span><input min="0" step="0.01" type="number" value={form.engine_hours} onChange={(event) => update('engine_hours', event.target.value)} placeholder={profile.unit === 'km' ? '25000' : '1250,50'} /></label>
+              <label><span>{profile.unit === 'km' ? t('Intervalle d’entretien (km)') : t('Intervalle d’entretien (h)')}</span><input required={form.engine_hours !== ''} min="0.01" step="0.01" type="number" value={form.maintenance_interval_hours} onChange={(event) => update('maintenance_interval_hours', event.target.value)} placeholder={t('Selon le manuel')} /></label>
+            </>}
+            <label><span>{t('Prochaine date')}</span><input type="date" min={form.maintenance_date || undefined} value={form.next_maintenance_date} onChange={(event) => update('next_maintenance_date', event.target.value)} /></label>
             <label className="field-wide"><span>{fr.maintenance.interventionType} <em>*</em></span><SearchableSelect required ariaLabel={fr.maintenance.interventionType} value={form.intervention_type} onChange={(value) => update('intervention_type', value)} placeholder={fr.common.toComplete} options={[...(currentTypeIsUnavailable ? [{ value: form.intervention_type, label: catalogLabel(catalogs, 'maintenance_type', form.intervention_type) }] : []), ...maintenanceTypes.map((option) => ({ value: option.code, label: catalogLabel(catalogs, 'maintenance_type', option.code) }))]} /></label>
-            <fieldset className="maintenance-operations field-wide">
+            {profile.operations.length > 0 && <fieldset className="maintenance-operations field-wide">
               <legend>{fr.maintenance.operations}</legend>
-              <div>{([
-                ['oil_changed', fr.maintenance.oil_changed],
-                ['oil_filter_changed', fr.maintenance.oil_filter_changed],
-                ['fuel_filter_changed', fr.maintenance.fuel_filter_changed],
-                ['air_filter_changed', fr.maintenance.air_filter_changed],
-                ['battery_serviced', fr.maintenance.battery],
-                ['coolant_serviced', fr.maintenance.coolant],
-              ] as const).map(([field, label]) => <label key={field} className="maintenance-checkbox"><input type="checkbox" checked={form[field] === 'true'} onChange={(event) => update(field, String(event.target.checked))} /><span>{label}</span></label>)}</div>
-            </fieldset>
+              <div>{profile.operations.map((field) => <label key={field} className="maintenance-checkbox"><input type="checkbox" checked={form[field] === 'true'} onChange={(event) => update(field, String(event.target.checked))} /><span>{maintenanceOperationLabel(field)}</span></label>)}</div>
+            </fieldset>}
             {form.oil_changed === 'true' && (
               <label>
                 <span>{fr.maintenance.oilQuantity}</span>
@@ -282,53 +284,57 @@ export function MaintenanceSection({
       {!showForm && (equipment.maintenances.length === 0 ? (
         <EmptyState compact icon="maintenance" title={fr.maintenance.empty} description={t('Les interventions enregistrées apparaîtront ici.')} />
       ) : (
-        <div className="maintenance-list">
-          {equipment.maintenances.map((maintenance) => {
-            const isExpanded = expandedIds.has(maintenance.id)
-            const title = catalogLabel(catalogs, 'maintenance_type', maintenance.intervention_type)
-
-            return (
-              <article className={`maintenance-card${isExpanded ? ' expanded' : ''}`} key={maintenance.id}>
-                <header>
-                  <button
-                    className="maintenance-card-toggle"
-                    type="button"
-                    onClick={() => toggleMaintenance(maintenance.id)}
-                    aria-expanded={isExpanded}
-                    aria-controls={`maintenance-details-${maintenance.id}`}
-                    aria-label={`${isExpanded ? fr.maintenance.hideDetails : fr.maintenance.showDetails} — ${title}`}
-                  >
-                    <span className="maintenance-card-summary"><strong><span className="status-badge" style={catalogBadgeStyle(catalogs, 'maintenance_type', maintenance.intervention_type)}>{title}</span></strong><span>{maintenance.maintenance_date}</span></span>
-                    <ActionIcon name="expand" />
-                  </button>
-                  {canManage && <div className="maintenance-actions"><button type="button" onClick={() => startEdit(maintenance)}><ActionIcon name="edit" />{fr.common.edit}</button>{canDelete && <button type="button" onClick={() => remove(maintenance)}><ActionIcon name="delete" />{fr.common.delete}</button>}</div>}
-                </header>
-                {isExpanded && (
-                  <div className="maintenance-card-body" id={`maintenance-details-${maintenance.id}`}>
-                    <dl>
-                      <div><dt>{fr.equipment.engineHours}</dt><dd>{value(maintenance.engine_hours)}</dd></div>
-                      <div><dt>{t('Intervalle d’entretien')}</dt><dd>{maintenance.maintenance_interval_hours ? `${maintenance.maintenance_interval_hours} h` : fr.common.notProvided}</dd></div>
-                      <div><dt>{t('Prochain entretien à')}</dt><dd>{maintenance.next_maintenance_engine_hours ? `${maintenance.next_maintenance_engine_hours} h` : fr.common.notProvided}</dd></div>
-                      <div><dt>{fr.maintenance.oil_changed}</dt><dd>{answer(maintenance.oil_changed)}</dd></div>
-                      <div><dt>{fr.maintenance.oilQuantity}</dt><dd>{maintenance.oil_quantity_litres ? `${maintenance.oil_quantity_litres} L` : fr.common.notProvided}</dd></div>
-                      <div><dt>{fr.maintenance.oil_filter_changed}</dt><dd>{answer(maintenance.oil_filter_changed)}</dd></div>
-                      <div><dt>{fr.maintenance.fuel_filter_changed}</dt><dd>{answer(maintenance.fuel_filter_changed)}</dd></div>
-                      <div><dt>{fr.maintenance.air_filter_changed}</dt><dd>{answer(maintenance.air_filter_changed)}</dd></div>
-                      <div><dt>{fr.maintenance.battery}</dt><dd>{answer(maintenance.battery_serviced)}</dd></div>
-                      <div><dt>{fr.maintenance.coolant}</dt><dd>{answer(maintenance.coolant_serviced)}</dd></div>
-                      <div><dt>{fr.maintenance.technicianName}</dt><dd>{maintenance.technician?.name ?? value(maintenance.technician_name)}</dd></div>
-                      {!maintenance.technician && <div><dt>{fr.maintenance.technicianPhone}</dt><dd>{value(maintenance.external_technician_phone)}</dd></div>}
-                      <div><dt>{fr.maintenance.cost}</dt><dd>{maintenance.cost === null ? fr.common.notProvided : formatMoney(maintenance.cost, maintenance.cost_currency ?? 'FCFA')}</dd></div>
-                    </dl>
-                    <p>{value(maintenance.observations)}</p>
-                    <small>{fr.maintenance.recordedBy(maintenance.created_by.name)}</small>
-                  </div>
-                )}
-              </article>
-            )
-          })}
-        </div>
+        <>
+          <MaintenanceSummary equipment={equipment} unit={unit} catalogs={catalogs} />
+          <button type="button" className="fuel-open-logs" onClick={() => setShowLogs(true)}>
+            <ActionIcon name="history" />
+            <span>{localized(`Voir les ${equipment.maintenances.length} intervention(s)`, `عرض ${equipment.maintenances.length} عملية صيانة`)}</span>
+            <ActionIcon name="expand" />
+          </button>
+        </>
       ))}
+
+      {showLogs && (
+        <MaintenanceLogsDialog
+          maintenances={equipment.maintenances}
+          profile={profile}
+          assetCode={equipment.asset_code}
+          catalogs={catalogs}
+          canManage={canManage}
+          canDelete={canDelete}
+          onEdit={startEdit}
+          onDelete={(maintenance) => void remove(maintenance)}
+          onClose={() => setShowLogs(false)}
+        />
+      )}
     </section>
+  )
+}
+
+function MaintenanceSummary({ equipment, unit, catalogs }: { equipment: Equipment; unit: string; catalogs: EquipmentFilterOptions['catalogs'] }) {
+  const latest = equipment.maintenances[0]
+  const totalCost = equipment.maintenances.reduce((sum, item) => sum + (item.cost === null ? 0 : Number(item.cost)), 0)
+  const nextDate = latest.next_maintenance_date
+  const isOverdue = nextDate !== null && nextDate < new Date().toISOString().slice(0, 10)
+
+  return (
+    <div className="fuel-summary">
+      <div className="fuel-summary-main">
+        <span>{t('Dernière intervention')}</span>
+        <strong>{formatDate(latest.maintenance_date)}</strong>
+        <small><span className="status-badge" style={catalogBadgeStyle(catalogs, 'maintenance_type', latest.intervention_type)}>{catalogLabel(catalogs, 'maintenance_type', latest.intervention_type)}</span></small>
+      </div>
+      <div className={isOverdue ? 'overdue' : undefined}>
+        <span>{t('Prochaine maintenance')}</span>
+        <strong>{nextDate ? formatDate(nextDate) : '—'}</strong>
+        {latest.next_maintenance_engine_hours !== null && <small>{localized(`ou à ${formatAmount(latest.next_maintenance_engine_hours)} ${unit}`, `أو عند ${formatAmount(latest.next_maintenance_engine_hours)} ${unit}`)}</small>}
+        {isOverdue && <small>{t('En retard')}</small>}
+      </div>
+      <div>
+        <span>{t('Coût total')}</span>
+        <strong>{formatMoney(totalCost)}</strong>
+        <small>{fr.maintenance.count(equipment.maintenances.length)}</small>
+      </div>
+    </div>
   )
 }

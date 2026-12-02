@@ -237,10 +237,10 @@ export function EquipmentDetailPanel({
                   />
                 </EquipmentDetailSection>
 
-                {!isOtherAsset && (
-                  <EquipmentDetailSection title={fr.maintenance.count(selected.maintenances.length)} icon="maintenance" defaultOpen={selected.maintenances.length > 0}>
+                <EquipmentDetailSection title={operationPhrase("Maintenance")} icon="maintenance" defaultOpen={selected.maintenances.length > 0}>
                     <MaintenanceSection
                       equipment={selected}
+                      categoryCode={categoryCode}
                       employees={options?.employees ?? []}
                       canManage={canManageMaintenance}
                       canDelete={canDeleteMaintenance}
@@ -249,7 +249,6 @@ export function EquipmentDetailPanel({
                       onChanged={onMaintenanceChanged}
                     />
                   </EquipmentDetailSection>
-                )}
 
                 {takesFuel(categoryCode) && (
                   <EquipmentDetailSection title={operationPhrase("Carburant")} icon="fuel" defaultOpen>

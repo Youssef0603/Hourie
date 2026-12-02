@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'created_by_user_id',
     'maintenance_date',
     'engine_hours',
+    'meter_unit',
     'maintenance_interval_hours',
     'next_maintenance_engine_hours',
     'intervention_type',
@@ -24,6 +25,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'air_filter_changed',
     'battery_serviced',
     'coolant_serviced',
+    'tyres_serviced',
+    'brakes_serviced',
+    'hydraulic_oil_changed',
+    'greasing_done',
     'technician_name',
     'external_technician_phone',
     'next_maintenance_date',
@@ -31,6 +36,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'cost_currency',
     'observations',
 ])]
+/**
+ * A maintenance or repair. engine_hours, maintenance_interval_hours and
+ * next_maintenance_engine_hours hold the machine's counter in meter_unit:
+ * kilometres for vehicles, engine hours for machines, null without engine.
+ */
 class EquipmentMaintenance extends Model
 {
     /** @use HasFactory<EquipmentMaintenanceFactory> */
@@ -65,6 +75,10 @@ class EquipmentMaintenance extends Model
             'air_filter_changed' => 'boolean',
             'battery_serviced' => 'boolean',
             'coolant_serviced' => 'boolean',
+            'tyres_serviced' => 'boolean',
+            'brakes_serviced' => 'boolean',
+            'hydraulic_oil_changed' => 'boolean',
+            'greasing_done' => 'boolean',
             'next_maintenance_date' => 'date:Y-m-d',
             'cost' => 'decimal:2',
         ];

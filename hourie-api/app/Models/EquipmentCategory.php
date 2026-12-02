@@ -101,6 +101,15 @@ class EquipmentCategory extends Model
     public const FUEL_FREE_CATEGORY_CODES = ['formwork_scaffolding', 'portacabin'];
 
     /**
+     * The counter a maintenance is read against: the same as for fuel
+     * (km for vehicles, hours for engines), none for assets without engine.
+     */
+    public static function maintenanceMeterUnit(?string $categoryCode): ?string
+    {
+        return self::fuelMeterUnit($categoryCode);
+    }
+
+    /**
      * The counter read at each fill-up: "km" for vehicles, "hours" for engines
      * and machines, null for assets that take no fuel.
      */
