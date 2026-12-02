@@ -1,4 +1,4 @@
-export type ActionIconName = 'add' | 'close' | 'collapse' | 'expand' | 'logout' | 'filter' | 'search' | 'refresh' | 'location' | 'transfer' | 'upload' | 'download' | 'edit' | 'history' | 'delete' | 'photo' | 'invoice' | 'maintenance' | 'identification' | 'specifications' | 'note' | 'inbox' | 'people'
+export type ActionIconName = 'add' | 'close' | 'collapse' | 'expand' | 'logout' | 'filter' | 'search' | 'refresh' | 'location' | 'transfer' | 'upload' | 'download' | 'edit' | 'history' | 'delete' | 'photo' | 'invoice' | 'maintenance' | 'identification' | 'specifications' | 'note' | 'inbox' | 'people' | 'fuel'
 
 type ActionIconProps = {
   name: ActionIconName
@@ -49,6 +49,8 @@ export function ActionIcon({ name }: ActionIconProps) {
         <><path d="M5 3h10v14H5Z" /><path d="M7.5 7h5M7.5 10h5M7.5 13h3" /></>
       ) : name === 'inbox' ? (
         <><path d="M3.5 6.5 5 4h10l1.5 2.5V16h-13Z" /><path d="M3.5 11h3l1.3 2h4.4l1.3-2h3" /></>
+      ) : name === 'fuel' ? (
+        <><path d="M4 16.5V4.5A1.5 1.5 0 0 1 5.5 3h5A1.5 1.5 0 0 1 12 4.5v12M3 16.5h10M5.5 7.5h5" /><path d="M12 8h1.5a1 1 0 0 1 1 1v4.5a1 1 0 0 0 2 0V7L14.5 5" /></>
       ) : name === 'people' ? (
         <><circle cx="7" cy="7" r="2.4" /><path d="M2.8 16c.3-3 1.7-4.5 4.2-4.5s3.9 1.5 4.2 4.5" /><circle cx="14" cy="7.5" r="1.8" /><path d="M12.6 12c2.7-.5 4.3.8 4.6 3.5" /></>
       ) : (

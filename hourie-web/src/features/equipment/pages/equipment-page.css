@@ -6409,3 +6409,122 @@ html[dir="rtl"] .maintenance-form-grid select {
 .temporary-admission-panel .detail-primary-actions .detail-delete-button {
   margin-inline-start: auto;
 }
+
+/* Fuel tracking ----------------------------------------------------------- */
+
+.fuel-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  gap: 0.5rem;
+  margin: 0 0 0.9rem;
+}
+
+.fuel-summary > div {
+  display: grid;
+  align-content: start;
+  gap: 0.2rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.35rem;
+  padding: 0.6rem 0.7rem;
+  background: white;
+}
+
+.fuel-summary dt {
+  color: var(--color-text-muted);
+  font-size: 0.66rem;
+}
+
+.fuel-summary dd {
+  display: grid;
+  gap: 0.15rem;
+  margin: 0;
+  color: var(--color-text-strong);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.fuel-summary dd small {
+  color: var(--color-text-muted);
+  font-size: 0.66rem;
+  font-weight: 500;
+}
+
+.fuel-summary .fuel-summary-main {
+  grid-column: 1 / -1;
+  border-inline-start: 3px solid var(--color-primary);
+  background: var(--color-primary-soft);
+}
+
+.fuel-summary .fuel-summary-main dd {
+  color: var(--color-primary-dark);
+  font-size: 1.15rem;
+}
+
+.fuel-hint {
+  color: var(--color-text-muted);
+  font-size: 0.66rem;
+}
+
+.fuel-log-list {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fuel-log-list li {
+  display: grid;
+  gap: 0.3rem;
+  border: 1px solid var(--color-border);
+  border-inline-start: 3px solid var(--color-border);
+  border-radius: 0.35rem;
+  padding: 0.6rem 0.75rem;
+  background: white;
+  font-size: 0.72rem;
+}
+
+.fuel-log-list li.abnormal {
+  border-inline-start-color: var(--color-primary);
+}
+
+.fuel-log-main,
+.fuel-log-figures {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+}
+
+.fuel-log-main strong {
+  color: var(--color-text-strong);
+  font-size: 0.8rem;
+}
+
+.fuel-log-main span {
+  color: var(--color-text-strong);
+  font-weight: 600;
+}
+
+.fuel-log-figures,
+.fuel-log-list small,
+.fuel-muted {
+  color: var(--color-text-muted);
+}
+
+.fuel-abnormal-badge {
+  border-radius: 999px;
+  padding: 0.1rem 0.45rem;
+  color: var(--color-primary-dark);
+  background: var(--color-primary-soft);
+  font-size: 0.64rem;
+  font-style: normal;
+  font-weight: 700;
+}
+
+.fuel-log-list .maintenance-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.4rem;
+}

@@ -14,6 +14,9 @@ enum EquipmentChangeType: string
     case MaintenanceRecorded = 'maintenance_recorded';
     case MaintenanceUpdated = 'maintenance_updated';
     case MaintenanceDeleted = 'maintenance_deleted';
+    case FuelRecorded = 'fuel_recorded';
+    case FuelUpdated = 'fuel_updated';
+    case FuelDeleted = 'fuel_deleted';
     case ImageAdded = 'image_added';
     case ImageDeleted = 'image_deleted';
     case InvoiceAdded = 'invoice_added';

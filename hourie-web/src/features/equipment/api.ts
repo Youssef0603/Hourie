@@ -10,7 +10,10 @@ import type {
   EquipmentVehicleDocument,
   EquipmentListResponse,
   CatalogOption,
+  EquipmentFuelLog,
   EquipmentMaintenance,
+  FuelLogPayload,
+  FuelSummary,
   MaintenancePayload,
 } from './types'
 
@@ -267,3 +270,33 @@ export async function getEquipmentFilterOptions(): Promise<EquipmentFilterOption
   return response.data
 }
 
+
+export async function listFuelLogs(
+  equipmentId: number,
+): Promise<{ data: EquipmentFuelLog[]; summary: FuelSummary }> {
+  return apiRequest<{ data: EquipmentFuelLog[]; summary: FuelSummary }>(
+    `/api/v1/equipment/${equipmentId}/fuel-logs`,
+  )
+}
+
+export async function saveFuelLog(
+  equipmentId: number,
+  payload: FuelLogPayload,
+  fuelLogId?: number,
+): Promise<EquipmentFuelLog> {
+  await initializeCsrfProtection()
+  const path = fuelLogId
+    ? `/api/v1/equipment/${equipmentId}/fuel-logs/${fuelLogId}`
+    : `/api/v1/equipment/${equipmentId}/fuel-logs`
+  const response = await apiRequest<{ data: EquipmentFuelLog }>(path, {
+    method: fuelLogId ? 'PATCH' : 'POST',
+    body: JSON.stringify(payload),
+  })
+
+  return response.data
+}
+
+export async function deleteFuelLog(equipmentId: number, fuelLogId: number): Promise<void> {
+  await initializeCsrfProtection()
+  await apiRequest<void>(`/api/v1/equipment/${equipmentId}/fuel-logs/${fuelLogId}`, { method: 'DELETE' })
+}

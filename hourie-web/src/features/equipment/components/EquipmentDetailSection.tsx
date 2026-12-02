@@ -9,6 +9,7 @@ export type EquipmentDetailSectionIcon =
   | "photo"
   | "invoice"
   | "maintenance"
+  | "fuel"
   | "history"
   | "transfer";
 

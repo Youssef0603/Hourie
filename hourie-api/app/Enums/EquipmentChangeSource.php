@@ -8,4 +8,5 @@ enum EquipmentChangeSource: string
     case Manual = 'manual';
     case Transfer = 'transfer';
     case Maintenance = 'maintenance';
+    case Fuel = 'fuel';
 }

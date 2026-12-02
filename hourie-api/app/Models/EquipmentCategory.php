@@ -94,6 +94,25 @@ class EquipmentCategory extends Model
         ]],
     ];
 
+    /** Vehicles count kilometres between fill-ups. */
+    public const FUEL_KILOMETRE_CATEGORY_CODES = ['car', 'truck_dumper'];
+
+    /** Assets that never take fuel. */
+    public const FUEL_FREE_CATEGORY_CODES = ['formwork_scaffolding', 'portacabin'];
+
+    /**
+     * The counter read at each fill-up: "km" for vehicles, "hours" for engines
+     * and machines, null for assets that take no fuel.
+     */
+    public static function fuelMeterUnit(?string $categoryCode): ?string
+    {
+        if (in_array($categoryCode, self::FUEL_FREE_CATEGORY_CODES, true)) {
+            return null;
+        }
+
+        return in_array($categoryCode, self::FUEL_KILOMETRE_CATEGORY_CODES, true) ? 'km' : 'hours';
+    }
+
     public static function assetCode(string $categoryCode, int $equipmentId): string
     {
         $prefix = self::ASSET_CATEGORIES[$categoryCode]['prefix'];

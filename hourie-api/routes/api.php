@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\V1\EmployeeController;
 use App\Http\Controllers\Api\V1\Equipment\AssetImportController;
 use App\Http\Controllers\Api\V1\Equipment\EquipmentController;
 use App\Http\Controllers\Api\V1\Equipment\EquipmentFilterOptionsController;
+use App\Http\Controllers\Api\V1\Equipment\EquipmentFuelLogController;
 use App\Http\Controllers\Api\V1\Equipment\EquipmentGeneratorDocumentController;
 use App\Http\Controllers\Api\V1\Equipment\EquipmentImageController;
 use App\Http\Controllers\Api\V1\Equipment\EquipmentImportController;
@@ -121,6 +122,10 @@ Route::prefix('v1')->middleware(['auth:sanctum', EnsureUserIsActive::class, Ensu
     Route::post('equipment/{equipment}/maintenances', [EquipmentMaintenanceController::class, 'store']);
     Route::patch('equipment/{equipment}/maintenances/{maintenance}', [EquipmentMaintenanceController::class, 'update']);
     Route::delete('equipment/{equipment}/maintenances/{maintenance}', [EquipmentMaintenanceController::class, 'destroy']);
+    Route::get('equipment/{equipment}/fuel-logs', [EquipmentFuelLogController::class, 'index']);
+    Route::post('equipment/{equipment}/fuel-logs', [EquipmentFuelLogController::class, 'store']);
+    Route::patch('equipment/{equipment}/fuel-logs/{fuelLog}', [EquipmentFuelLogController::class, 'update']);
+    Route::delete('equipment/{equipment}/fuel-logs/{fuelLog}', [EquipmentFuelLogController::class, 'destroy']);
     Route::apiResource('sites', SiteController::class)->only(['index', 'store', 'show', 'update', 'destroy']);
     Route::apiResource('employees', EmployeeController::class)->only(['index', 'store', 'show', 'update', 'destroy']);
     Route::post('bonds/{bond}/documents', [BondController::class, 'storeDocuments']);

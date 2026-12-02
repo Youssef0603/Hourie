@@ -86,6 +86,14 @@ class Equipment extends Model
             ->latest('id');
     }
 
+    public function fuelLogs(): HasMany
+    {
+        return $this->hasMany(EquipmentFuelLog::class)
+            ->orderBy('filled_on')
+            ->orderBy('meter_reading')
+            ->orderBy('id');
+    }
+
     public function latestMaintenance(): HasOne
     {
         return $this->hasOne(EquipmentMaintenance::class)->ofMany([

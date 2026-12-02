@@ -94,6 +94,52 @@ export type EquipmentMaintenance = {
   created_at: string;
 };
 
+/** Counter read at each fill-up: kilometres for vehicles, engine hours for machines. */
+export type FuelMeterUnit = "km" | "hours";
+
+export type EquipmentFuelLog = {
+  id: number;
+  filled_on: string;
+  litres: string;
+  unit_price: string | null;
+  total_cost: number | null;
+  meter_reading: string;
+  meter_unit: FuelMeterUnit;
+  project: NamedReference | null;
+  operator: NamedReference | null;
+  notes: string | null;
+  /** Km or hours worked since the previous fill-up; null for the first one. */
+  usage_since_previous: number | null;
+  /** Km per litre for vehicles, litres per hour for machines. */
+  rate: number | null;
+  /** Burnt far more than the machine's average on this fill-up. */
+  is_abnormal: boolean;
+  created_by: NamedReference | null;
+  created_at: string;
+};
+
+export type FuelSummary = {
+  meter_unit: FuelMeterUnit;
+  fill_count: number;
+  total_litres: number;
+  total_cost: number | null;
+  usage: number | null;
+  average_rate: number | null;
+  litres_per_100_km: number | null;
+  average_unit_price: number | null;
+  cost_per_unit: number | null;
+  last_reading: number | null;
+};
+
+export type FuelLogPayload = {
+  filled_on: string;
+  litres: number;
+  unit_price: number | null;
+  meter_reading: number;
+  operator_employee_id: number | null;
+  notes: string | null;
+};
+
 export type MaintenanceType = string;
 
 export type MaintenancePayload = {
@@ -209,6 +255,9 @@ export type EquipmentChange = {
     | "maintenance_recorded"
     | "maintenance_updated"
     | "maintenance_deleted"
+    | "fuel_recorded"
+    | "fuel_updated"
+    | "fuel_deleted"
     | "image_added"
     | "image_deleted"
     | "invoice_added"
@@ -218,7 +267,7 @@ export type EquipmentChange = {
     | "generator_document_added"
     | "generator_document_deleted"
     | "archived";
-  source: "import" | "manual" | "transfer" | "maintenance";
+  source: "import" | "manual" | "transfer" | "maintenance" | "fuel";
   actor: NamedReference | null;
   occurred_at: string;
   can_remove: boolean;

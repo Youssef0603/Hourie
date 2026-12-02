@@ -2,6 +2,7 @@ import { useState } from "react";
 import { DetailIconButton } from "../../../shared/components/DetailIconButton";
 import type { AuthenticatedUser } from "../../auth/types";
 import { activeLanguage, fr, type Language } from "../../../i18n/fr";
+import { operationPhrase } from "../../../i18n/operations";
 import { ActionIcon } from "../../../shared/components/ActionIcon";
 import { LoadingSpinner } from "../../../shared/components/LoadingSpinner";
 import { Modal } from "../../../shared/components/Modal";
@@ -25,6 +26,8 @@ import {
   GeneratorTechnicalDetails,
 } from "./EquipmentOverviewDetails";
 import { GeneratorTransferForm } from "./GeneratorTransferForm";
+import { takesFuel } from "../fuel";
+import { FuelSection } from "./FuelSection";
 import { MaintenanceSection } from "./MaintenanceSection";
 import {
   RelatedRecordDetailPanel,
@@ -244,6 +247,20 @@ export function EquipmentDetailPanel({
                       catalogs={options?.catalogs ?? []}
                       hideHeading
                       onChanged={onMaintenanceChanged}
+                    />
+                  </EquipmentDetailSection>
+                )}
+
+                {takesFuel(categoryCode) && (
+                  <EquipmentDetailSection title={operationPhrase("Carburant")} icon="fuel" defaultOpen>
+                    <FuelSection
+                      key={selected.id}
+                      equipmentId={selected.id}
+                      categoryCode={categoryCode}
+                      employees={options?.employees ?? []}
+                      canManage={canManageMaintenance}
+                      canDelete={canDeleteMaintenance}
+                      onChanged={onRefreshSelected}
                     />
                   </EquipmentDetailSection>
                 )}
