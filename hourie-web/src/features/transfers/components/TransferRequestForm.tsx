@@ -22,13 +22,11 @@ export function TransferRequestForm({
   const [requesterId, setRequesterId] = useState('')
   const [requesterName, setRequesterName] = useState('')
   const [projectId, setProjectId] = useState('')
-  const [locationId, setLocationId] = useState('')
   const [categoryId, setCategoryId] = useState('')
   const [neededOn, setNeededOn] = useState('')
   const [notes, setNotes] = useState('')
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const locations = options.locations.filter((location) => String(location.project_id) === projectId)
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -39,7 +37,7 @@ export function TransferRequestForm({
         requested_by_employee_id: requesterId ? Number(requesterId) : null,
         requested_by_name: requesterId ? null : requesterName.trim() || null,
         to_project_id: Number(projectId),
-        to_location_id: locationId ? Number(locationId) : null,
+        to_location_id: null,
         equipment_category_id: Number(categoryId),
         needed_on: neededOn || null,
         notes: notes.trim() || null,
@@ -78,20 +76,9 @@ export function TransferRequestForm({
               required
               ariaLabel={t('Chantier qui demande')}
               value={projectId}
-              onChange={(value) => { setProjectId(value); setLocationId('') }}
+              onChange={setProjectId}
               placeholder={fr.common.toComplete}
               options={options.projects.map((project) => ({ value: String(project.id), label: project.name }))}
-            />
-          </label>
-          <label>
-            <span>{t('Emplacement sur le chantier')}</span>
-            <SearchableSelect
-              ariaLabel={t('Emplacement sur le chantier')}
-              value={locationId}
-              onChange={setLocationId}
-              disabled={!projectId || locations.length === 0}
-              placeholder={fr.common.notProvided}
-              options={locations.map((location) => ({ value: String(location.id), label: location.name }))}
             />
           </label>
           <label>
