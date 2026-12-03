@@ -258,7 +258,9 @@ function ReasonForm({ title, saving, onCancel, onSubmit }: { title: string; savi
   return (
     <form className="transfer-step-form" onSubmit={(event) => { event.preventDefault(); onSubmit(reason.trim()) }}>
       <h3>{title}</h3>
-      <label className="field-wide"><span>{t('Motif')}</span><textarea required maxLength={500} rows={2} value={reason} onChange={(event) => setReason(event.target.value)} placeholder={localized('Ex. aucune grue libre avant janvier', 'مثال: لا توجد رافعة متاحة قبل يناير')} /></label>
+      <div className="maintenance-form-grid">
+        <label className="field-wide"><span>{t('Motif')}</span><textarea required maxLength={500} rows={2} value={reason} onChange={(event) => setReason(event.target.value)} placeholder={localized('Ex. aucune grue libre avant janvier', 'مثال: لا توجد رافعة متاحة قبل يناير')} /></label>
+      </div>
       <div className="transfer-step-actions">
         <button type="button" className="secondary-button" onClick={onCancel}>{t('Retour')}</button>
         <button type="submit" className="primary-button" disabled={saving || !reason.trim()}>{saving ? <LoadingSpinner compact label={t('Enregistrement…')} /> : t('Confirmer')}</button>
