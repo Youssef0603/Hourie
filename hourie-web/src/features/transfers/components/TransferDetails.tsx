@@ -145,7 +145,7 @@ export function TransferDetails({
                 ? <>{formatDate(transfer.departed_on)}{!transfer.departure_confirmed && <em className="transfer-flag">{t('non confirmé')}</em>}{reading(transfer.departure_reading, transfer.meter_unit) && <small> · {reading(transfer.departure_reading, transfer.meter_unit)}</small>}</>
                 : '—'}</dd></div>
               <div><dt>{t('Arrivé le')}</dt><dd>{transfer.arrived_on
-                ? <>{formatDate(transfer.arrived_on)}{transfer.arrival_condition === 'damaged' && <em className="transfer-flag">{t('dommage')}</em>}{reading(transfer.arrival_reading, transfer.meter_unit) && <small> · {reading(transfer.arrival_reading, transfer.meter_unit)}</small>}</>
+                ? <>{formatDate(transfer.arrived_on)}{transfer.arrival_condition === 'damaged' ? <em className="transfer-flag">{t('dommage')}</em> : <em className="transfer-flag ok">{t('bon état')}</em>}{reading(transfer.arrival_reading, transfer.meter_unit) && <small> · {reading(transfer.arrival_reading, transfer.meter_unit)}</small>}</>
                 : '—'}</dd></div>
             </dl>
             {transfer.notes && <p className="transfer-notes">{transfer.notes}</p>}
@@ -157,7 +157,8 @@ export function TransferDetails({
               {(transfer.events ?? []).map((event) => (
                 <li key={event.id} className={event.action}>
                   <strong>{transferEventLabel(event)}</strong>
-                  <small>{formatDateTime(event.occurred_at)} · {event.actor?.name ?? t('Système')}</small>
+                  {eventFacts(event, transfer) && <span className="transfer-timeline-facts">{eventFacts(event, transfer)}</span>}
+                  <small>{localized(`Saisi le ${formatDateTime(event.occurred_at)} par ${event.actor?.name ?? 'le système'}`, `أُدخل في ${formatDateTime(event.occurred_at)} بواسطة ${event.actor?.name ?? 'النظام'}`)}</small>
                   {typeof event.details?.note === 'string' && <p>{event.details.note}</p>}
                   {typeof event.details?.reason === 'string' && <p>{event.details.reason}</p>}
                 </li>
@@ -168,6 +169,30 @@ export function TransferDetails({
       </aside>
     </div>
   )
+}
+
+/** What actually happened at a step, with its real date (not the day it was typed in). */
+function eventFacts(event: NonNullable<Transfer['events']>[number], transfer: Transfer): string | null {
+  const parts: Array<string | null> = []
+  if (event.action === 'requested') {
+    parts.push(transfer.requested_by ? localized(`Par ${transfer.requested_by}`, `من ${transfer.requested_by}`) : null)
+    parts.push(transfer.needed_on ? localized(`pour le ${formatDate(transfer.needed_on)}`, `ليوم ${formatDate(transfer.needed_on)}`) : null)
+  }
+  if (event.action === 'planned') {
+    parts.push(typeof event.details?.equipment === 'string' ? event.details.equipment : null)
+    parts.push(typeof event.details?.planned_on === 'string' ? localized(`départ prévu le ${formatDate(event.details.planned_on)}`, `المغادرة المقررة ${formatDate(event.details.planned_on)}`) : null)
+  }
+  if (event.action === 'departed' && transfer.departed_on) {
+    parts.push(localized(`Le ${formatDate(transfer.departed_on)}`, `يوم ${formatDate(transfer.departed_on)}`))
+    parts.push(reading(transfer.departure_reading, transfer.meter_unit))
+  }
+  if (event.action === 'received' && transfer.arrived_on) {
+    parts.push(localized(`Le ${formatDate(transfer.arrived_on)}`, `يوم ${formatDate(transfer.arrived_on)}`))
+    parts.push(transfer.arrival_condition === 'damaged' ? t('dommage constaté') : t('en bon état'))
+    parts.push(reading(transfer.arrival_reading, transfer.meter_unit))
+  }
+  const text = parts.filter(Boolean).join(' · ')
+  return text || null
 }
 
 function StepForm({

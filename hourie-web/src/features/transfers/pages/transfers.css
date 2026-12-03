@@ -157,6 +157,8 @@
 .transfer-availability.promised,
 .transfer-availability.here { color: #626870; background: #eef0f2; }
 
+.transfer-flag.ok { color: #26845a; background: #e9f5ed; }
+
 .transfer-flag {
   margin-inline-start: 0.4rem;
   border-radius: 999px;
@@ -188,7 +190,10 @@
   background: var(--color-border);
   content: '';
 }
+.transfer-timeline li.requested::before { background: #a5670b; }
+.transfer-timeline li.planned::before { background: #2f5fa8; }
 .transfer-timeline li.received::before { background: #26845a; }
+.transfer-timeline-facts { color: var(--color-text-strong); font-size: 0.72rem; }
 .transfer-timeline li.refused::before,
 .transfer-timeline li.cancelled::before { background: #626870; }
 .transfer-timeline li.departed::before { background: var(--color-primary); }

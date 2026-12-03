@@ -85,4 +85,7 @@ export const transfersPhrases: Record<string, string> = {
   "Déjà sur place": "موجودة في المكان",
   "En utilisation": "قيد الاستخدام",
   "Libre": "متاحة",
+  "dommage constaté": "تم رصد ضرر",
+  "en bon état": "بحالة جيدة",
+  "bon état": "حالة جيدة",
 };
