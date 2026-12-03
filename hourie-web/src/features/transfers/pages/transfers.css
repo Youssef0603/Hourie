@@ -198,9 +198,28 @@
 .transfer-timeline p { margin: 0.1rem 0 0; color: var(--color-text-strong); }
 
 @media (max-width: 640px) {
-  .transfer-picker li label { grid-template-columns: auto 1fr; }
-  .transfer-picker-site,
-  .transfer-availability { grid-column: 2; justify-self: start; }
+  /* Two short lines per machine: code, brand and status, then where it is. */
+  .transfer-picker li label {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 0.1rem 0.5rem;
+    padding: 0.35rem 0.55rem;
+  }
+
+  .transfer-picker li label > input { grid-row: 1 / span 2; }
+
+  .transfer-picker-main,
+  .transfer-picker-site {
+    display: flex;
+    min-width: 0;
+    align-items: baseline;
+    gap: 0.4rem;
+  }
+
+  .transfer-picker-main { grid-area: 1 / 2; }
+  .transfer-picker-site { grid-area: 2 / 2 / 3 / 4; }
+  .transfer-picker-main strong,
+  .transfer-picker-site strong { white-space: nowrap; }
+  .transfer-availability { grid-area: 1 / 3; }
 }
 
 .transfer-condition input[type='radio'] {
