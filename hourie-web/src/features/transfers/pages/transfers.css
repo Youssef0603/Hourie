@@ -43,8 +43,11 @@
   cursor: pointer;
 }
 
+.transfer-panel .form-alert { margin: 1rem 0 0; }
+
 .transfer-route {
   display: grid;
+  margin-top: 1rem;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   gap: 0.75rem;
@@ -66,7 +69,6 @@
   gap: 0.5rem;
 }
 
-.transfer-next { margin: 0.8rem 0; }
 .transfer-step-actions { justify-content: flex-end; margin-top: 0.6rem; }
 
 .transfer-step-form,
@@ -223,4 +225,22 @@
   margin: 0.5rem 0 0;
   color: var(--color-text-strong);
   font-size: 0.75rem;
+}
+
+.transfer-picker input[type='date'] {
+  width: 100%;
+  min-height: var(--control-height);
+  border: 1px solid var(--color-border);
+  border-radius: var(--control-radius);
+  padding: 0 0.6rem;
+  color: var(--color-text-strong);
+  background: white;
+  font: inherit;
+  font-size: 0.75rem;
+}
+
+.transfer-picker .transfer-step-form > label > span {
+  color: var(--color-text-strong);
+  font-size: 0.68rem;
+  font-weight: 700;
 }

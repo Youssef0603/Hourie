@@ -66,16 +66,8 @@ export function TransferDetails({
         </header>
 
         <div className="detail-content insurance-side-content">
-          {error && <div className="form-alert" role="alert">{error}</div>}
-
-          <div className="transfer-route">
-            <div><small>{t('De')}</small><strong>{transfer.from_project?.name ?? (transfer.equipment ? t('Sans chantier') : t('À choisir'))}</strong></div>
-            <ActionIcon name="transfer" />
-            <div><small>{t('Vers')}</small><strong>{transfer.to_project?.name ?? '—'}</strong>{transfer.to_location && <small>{transfer.to_location.name}</small>}</div>
-          </div>
-
-          {canManage && step === null && (
-            <div className="transfer-next">
+          {canManage && step === null && ['requested', 'planned', 'in_transit'].includes(status) && (
+            <div className="detail-primary-actions transfer-next">
               {status === 'requested' && <>
                 <button type="button" className="primary-button" onClick={() => setStep('pick')}>{t('Choisir le matériel')}</button>
                 <button type="button" className="secondary-button" onClick={() => setStep('refuse')}>{t('Refuser')}</button>
@@ -89,6 +81,14 @@ export function TransferDetails({
               {status === 'in_transit' && <button type="button" className="primary-button" onClick={() => setStep('receive')}>{t('Il est arrivé')}</button>}
             </div>
           )}
+          {error && <div className="form-alert" role="alert">{error}</div>}
+
+          <div className="transfer-route">
+            <div><small>{t('De')}</small><strong>{transfer.from_project?.name ?? (transfer.equipment ? t('Sans chantier') : t('À choisir'))}</strong></div>
+            <ActionIcon name="transfer" />
+            <div><small>{t('Vers')}</small><strong>{transfer.to_project?.name ?? '—'}</strong>{transfer.to_location && <small>{transfer.to_location.name}</small>}</div>
+          </div>
+
 
           {step === 'pick' && (
             <MachinePicker transfer={transfer} saving={saving} onCancel={() => setStep(null)} onPick={(equipmentId, plannedOn) => void run(() => planTransfer(transfer.id, equipmentId, plannedOn))} />
