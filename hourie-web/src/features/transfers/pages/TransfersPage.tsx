@@ -7,7 +7,8 @@ import { LoadingSpinner } from '../../../shared/components/LoadingSpinner'
 import { Pagination } from '../../../shared/components/Pagination'
 import { SearchField } from '../../../shared/components/SearchField'
 import { SearchableSelect } from '../../../shared/components/SearchableSelect'
-import { ToolbarIconButton } from '../../../shared/components/ToolbarButtons'
+import { ClearFiltersButton, FilterDrawer, FilterGroup } from '../../../shared/components/FilterDrawer'
+import { FilterToggleButton, ToolbarIconButton } from '../../../shared/components/ToolbarButtons'
 import { TotalCount } from '../../../shared/components/TotalCount'
 import { formatDate } from '../../../shared/format'
 import { usePaginatedList } from '../../../shared/usePaginatedList'
@@ -44,6 +45,7 @@ export function TransfersPage({
     status: '', equipment_id: initialEquipmentId ? String(initialEquipmentId) : '', project_id: '', search: '',
   })
   const [showForm, setShowForm] = useState(false)
+  const [showFilters, setShowFilters] = useState(false)
   const [selectedId, setSelectedId] = useState<number | null>(initialTransferId)
   const [selected, setSelected] = useState<Transfer | null>(null)
   const [detailError, setDetailError] = useState<string | null>(null)
@@ -81,6 +83,7 @@ export function TransfersPage({
       : [transfer, ...all])
   }
 
+  const filterCount = [filters.status, filters.project_id].filter(Boolean).length
   const filteredMachine = filters.equipment_id ? items.find((item) => String(item.equipment?.id) === filters.equipment_id)?.equipment : null
 
   return (
@@ -96,19 +99,13 @@ export function TransfersPage({
       {(error ?? detailError) && <div className="form-alert" role="alert">{error ?? detailError}</div>}
 
       <section className="inventory-panel">
-        <div className="filter-bar transfer-filters">
+        <div className="filter-bar">
           <SearchField label={t('Rechercher')} value={filters.search} onChange={(value) => updateFilter('search', value)} placeholder={t('TR-0042, code machine, demandeur…')} />
-          <div className="transfer-filter-select">
-            <SearchableSelect ariaLabel={t('Statut')} value={filters.status} onChange={(value) => updateFilter('status', value)} placeholder={t('Tous les statuts')}
-              options={[{ value: 'open', label: t('En cours (pas encore reçus)') }, ...STATUSES.map((status) => ({ value: status, label: transferStatusLabel(status) }))]} />
-          </div>
-          <div className="transfer-filter-select">
-            <SearchableSelect ariaLabel={t('Chantier')} value={filters.project_id} onChange={(value) => updateFilter('project_id', value)} placeholder={t('Tous les chantiers')}
-              options={(options?.projects ?? []).map((project) => ({ value: String(project.id), label: project.name }))} />
-          </div>
           <div className="filter-toolbar-actions">
+            <FilterToggleButton label={t('Filtres')} active={showFilters} count={filterCount} onClick={() => setShowFilters(true)} />
             {canManage && options && <ToolbarIconButton icon="add" label={t('Nouvelle demande')} onClick={() => setShowForm(true)} />}
             <ToolbarIconButton icon="refresh" label={t('Actualiser')} disabled={loading} onClick={() => void reload()} />
+            <ClearFiltersButton count={filterCount} onClear={() => { setFilters((current) => ({ ...current, status: '', project_id: '' })); setPage(1) }} />
           </div>
         </div>
         {filters.equipment_id && (
@@ -155,6 +152,22 @@ export function TransfersPage({
         {!loading && meta && <Pagination meta={meta} onPageChange={setPage} />}
       </section>
 
+      {showFilters && (
+        <FilterDrawer section={t('Transferts')} onClose={() => setShowFilters(false)}>
+          <FilterGroup>
+            <label>
+              <span>{t('Statut')}</span>
+              <SearchableSelect ariaLabel={t('Statut')} value={filters.status} onChange={(value) => updateFilter('status', value)} placeholder={t('Tous les statuts')}
+                options={[{ value: 'open', label: t('En cours (pas encore reçus)') }, ...STATUSES.map((status) => ({ value: status, label: transferStatusLabel(status) }))]} />
+            </label>
+            <label>
+              <span>{t('Chantier')}</span>
+              <SearchableSelect ariaLabel={t('Chantier')} value={filters.project_id} onChange={(value) => updateFilter('project_id', value)} placeholder={t('Tous les chantiers')}
+                options={(options?.projects ?? []).map((project) => ({ value: String(project.id), label: project.name }))} />
+            </label>
+          </FilterGroup>
+        </FilterDrawer>
+      )}
       {showForm && options && (
         <TransferRequestForm options={options} onClose={() => setShowForm(false)} onCreated={(transfer) => { setShowForm(false); changed(transfer); select(transfer.id) }} />
       )}

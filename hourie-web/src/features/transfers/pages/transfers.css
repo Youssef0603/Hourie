@@ -18,10 +18,6 @@
 .transfer-status.refused,
 .transfer-status.cancelled { color: #626870; background: #eef0f2; }
 
-.transfer-filters .transfer-filter-select {
-  min-width: 11rem;
-}
-
 .transfer-machine-filter {
   display: flex;
   align-items: center;
