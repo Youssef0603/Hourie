@@ -110,6 +110,8 @@ export function TransferDetails({
               dateLabel={t('Arrivé le')}
               unitLabel={unitLabel}
               withCondition
+              minDate={(transfer.departed_on ?? transfer.created_at ?? '').slice(0, 10) || undefined}
+              allowFuture
               saving={saving}
               submitLabel={t('Confirmer l’arrivée')}
               notice={status === 'planned' ? t('Le départ n’a pas été confirmé : il sera enregistré à cette date, marqué non confirmé.') : null}
@@ -173,6 +175,8 @@ function StepForm({
   dateLabel,
   unitLabel,
   withCondition = false,
+  minDate,
+  allowFuture = false,
   notice = null,
   saving,
   submitLabel,
@@ -183,13 +187,16 @@ function StepForm({
   dateLabel: string
   unitLabel: string
   withCondition?: boolean
+  /** Earliest date allowed (the departure, for an arrival). */
+  minDate?: string
+  allowFuture?: boolean
   notice?: string | null
   saving: boolean
   submitLabel: string
   onCancel: () => void
   onSubmit: (values: { date: string; reading: number | null; note: string | null; condition: 'ok' | 'damaged' }) => void
 }) {
-  const [date, setDate] = useState(today())
+  const [date, setDate] = useState(minDate && minDate > today() ? minDate : today())
   const [value, setValue] = useState('')
   const [condition, setCondition] = useState<'ok' | 'damaged'>('ok')
   const [note, setNote] = useState('')
@@ -199,7 +206,7 @@ function StepForm({
       <h3>{title}</h3>
       {notice && <p className="transfer-muted">{notice}</p>}
       <div className="maintenance-form-grid">
-        <label><span>{dateLabel}</span><input required type="date" max={today()} value={date} onChange={(event) => setDate(event.target.value)} /></label>
+        <label><span>{dateLabel}</span><input required type="date" min={minDate} max={allowFuture ? undefined : today()} value={date} onChange={(event) => setDate(event.target.value)} /></label>
         <label><span>{unitLabel}</span><input type="number" min="0" step="0.01" inputMode="decimal" value={value} onChange={(event) => setValue(event.target.value)} /></label>
         {withCondition && (
           <fieldset className="field-wide transfer-condition">

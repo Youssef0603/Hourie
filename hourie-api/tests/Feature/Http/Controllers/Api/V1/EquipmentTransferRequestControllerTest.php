@@ -82,6 +82,17 @@ it('closes the transfer on arrival even when nobody confirmed the departure', fu
         ->assertJsonPath('data.arrival_condition', 'damaged');
 });
 
+it('never accepts an arrival before the departure, but accepts a later date', function () {
+    $id = requestCrane($this);
+    $this->postJson("/api/v1/transfers/{$id}/plan", ['equipment_id' => $this->machine->id]);
+    $this->postJson("/api/v1/transfers/{$id}/depart", ['departed_on' => '2026-12-02']);
+
+    $this->postJson("/api/v1/transfers/{$id}/receive", ['arrived_on' => '2026-12-01', 'arrival_condition' => 'ok'])
+        ->assertUnprocessable()->assertJsonValidationErrors('arrived_on');
+    $this->postJson("/api/v1/transfers/{$id}/receive", ['arrived_on' => now()->addDays(2)->toDateString(), 'arrival_condition' => 'ok'])
+        ->assertOk()->assertJsonPath('data.status', 'received');
+});
+
 it('refuses a machine already planned elsewhere or already on the destination site', function () {
     $first = requestCrane($this);
     $this->postJson("/api/v1/transfers/{$first}/plan", ['equipment_id' => $this->machine->id])->assertOk();

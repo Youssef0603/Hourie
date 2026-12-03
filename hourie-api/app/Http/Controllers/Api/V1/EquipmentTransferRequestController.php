@@ -165,7 +165,8 @@ class EquipmentTransferRequestController extends Controller
         $this->ensureCanManage($request);
         $this->ensureStatus($transfer, [EquipmentTransfer::PLANNED, EquipmentTransfer::IN_TRANSIT]);
         $data = $request->validate([
-            'arrived_on' => ['required', 'date', 'before_or_equal:today', ...($transfer->departed_on ? ['after_or_equal:'.$transfer->departed_on->format('Y-m-d')] : [])],
+            // Never before the machine left (or, with no departure recorded, before the request); a later date is fine.
+            'arrived_on' => ['required', 'date', 'after_or_equal:'.($transfer->departed_on ?? $transfer->created_at)->format('Y-m-d')],
             'arrival_reading' => ['nullable', 'numeric', 'min:0', 'max:9999999999'],
             'arrival_condition' => ['required', Rule::in(['ok', 'damaged'])],
             'note' => ['nullable', 'string', 'max:1000', 'required_if:arrival_condition,damaged'],
