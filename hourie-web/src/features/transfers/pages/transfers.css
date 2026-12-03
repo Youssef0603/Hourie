@@ -282,3 +282,23 @@
 html[dir='rtl'] .transfer-picker .search-field input {
   background-position: right 0.8rem center;
 }
+
+/* The next steps: two equal, compact buttons per row; a lone one takes the row. */
+.transfer-panel .detail-primary-actions.transfer-next {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.35rem;
+}
+
+.transfer-panel .transfer-next button {
+  width: 100%;
+  min-height: 1.9rem;
+  height: 1.9rem;
+  justify-content: center;
+  padding: 0 0.5rem;
+  font-size: 0.7rem;
+}
+
+.transfer-panel .transfer-next button:only-child {
+  grid-column: 1 / -1;
+}
