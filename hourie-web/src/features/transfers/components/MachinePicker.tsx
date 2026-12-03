@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { localized, operationPhrase as t } from '../../../i18n/operations'
 import { LoadingSpinner } from '../../../shared/components/LoadingSpinner'
+import { SearchField } from '../../../shared/components/SearchField'
 import { formatDate } from '../../../shared/format'
 import { fetchAvailability } from '../api'
 import { today, transferStatusLabel } from '../transferDisplay'
@@ -30,6 +31,7 @@ export function MachinePicker({
   const [machines, setMachines] = useState<AvailableMachine[] | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [chosen, setChosen] = useState<number | null>(transfer.equipment?.id ?? null)
+  const [search, setSearch] = useState('')
   const [plannedOn, setPlannedOn] = useState(transfer.planned_on ?? transfer.needed_on ?? '')
   const categoryId = transfer.category?.id
 
@@ -45,14 +47,20 @@ export function MachinePicker({
   // Free machines first, then busy ones, then those already promised or on the destination.
   const rank = (machine: AvailableMachine) => (blocked(machine) ? 2 : machine.usage_status === 'in_use' ? 1 : 0)
   const blocked = (machine: AvailableMachine) => machine.open_transfer !== null || machine.project?.id === transfer.to_project?.id
-  const sorted = [...(machines ?? [])].sort((a, b) => rank(a) - rank(b) || (daysSince(b.last_filled_on) ?? 999) - (daysSince(a.last_filled_on) ?? 999))
+  const query = search.trim().toLocaleLowerCase('fr')
+  const matches = (machine: AvailableMachine) => !query || [machine.asset_code, machine.brand, machine.model, machine.project?.name]
+    .some((value) => value?.toLocaleLowerCase('fr').includes(query))
+  const sorted = [...(machines ?? [])].filter(matches).sort((a, b) => rank(a) - rank(b) || (daysSince(b.last_filled_on) ?? 999) - (daysSince(a.last_filled_on) ?? 999))
 
   return (
     <div className="transfer-picker">
       <h3>{localized(`Où sont les ${transfer.category?.name ?? 'machines'} ?`, `أين توجد ${transfer.category?.name ?? 'المعدات'}؟`)}</h3>
       {error && <div className="form-alert" role="alert">{error}</div>}
+      {machines !== null && machines.length > 0 && (
+        <SearchField label={t('Rechercher une machine')} value={search} onChange={setSearch} placeholder={t('Code, marque ou chantier…')} />
+      )}
       {machines === null && !error ? <LoadingSpinner compact label={t('Chargement…')} /> : sorted.length === 0 ? (
-        <p className="transfer-muted">{t('Aucune machine de ce type dans le parc.')}</p>
+        <p className="transfer-muted">{query ? t('Aucune machine ne correspond à cette recherche.') : t('Aucune machine de ce type dans le parc.')}</p>
       ) : (
         <ul>
           {sorted.map((machine) => {

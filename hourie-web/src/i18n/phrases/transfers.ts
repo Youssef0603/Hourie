@@ -88,4 +88,7 @@ export const transfersPhrases: Record<string, string> = {
   "dommage constaté": "تم رصد ضرر",
   "en bon état": "بحالة جيدة",
   "bon état": "حالة جيدة",
+  "Rechercher une machine": "البحث عن معدة",
+  "Code, marque ou chantier…": "الرمز، العلامة أو الورشة…",
+  "Aucune machine ne correspond à cette recherche.": "لا توجد معدة تطابق هذا البحث.",
 };

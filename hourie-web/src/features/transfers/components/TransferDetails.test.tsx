@@ -46,6 +46,24 @@ describe('TransferDetails', () => {
     expect(JSON.parse(plan[1].body)).toMatchObject({ equipment_id: 2, planned_on: '2026-12-10' })
   })
 
+  it('narrows the machines by code, brand or site', async () => {
+    apiRequest.mockResolvedValue({ data: [
+      { id: 1, asset_code: 'A.H-CAM-018', brand: 'Volvo', model: null, condition: 'good', usage_status: null, project: { id: 5, name: 'Barrage B13' }, location: null, last_filled_on: null, open_transfer: null },
+      { id: 2, asset_code: 'A.H-CAM-022', brand: 'SINOTRUK', model: null, condition: 'good', usage_status: null, project: { id: 6, name: 'Gesco' }, location: null, last_filled_on: null, open_transfer: null },
+    ] })
+    render(<TransferDetails transfer={base} canManage onClose={vi.fn()} onChanged={vi.fn()} />)
+    await userEvent.click(screen.getByRole('button', { name: 'Choisir le matériel' }))
+    await screen.findByText('A.H-CAM-018')
+
+    await userEvent.type(screen.getByLabelText('Rechercher une machine'), 'gesco')
+    expect(screen.queryByText('A.H-CAM-018')).not.toBeInTheDocument()
+    expect(screen.getByText('A.H-CAM-022')).toBeInTheDocument()
+
+    await userEvent.clear(screen.getByLabelText('Rechercher une machine'))
+    await userEvent.type(screen.getByLabelText('Rechercher une machine'), 'zzz')
+    expect(screen.getByText('Aucune machine ne correspond à cette recherche.')).toBeInTheDocument()
+  })
+
   it('records an arrival with damage only with a description', async () => {
     apiRequest.mockResolvedValue({ data: { ...base, status: 'received' } })
     const planned = { ...base, status: 'planned' as const, equipment: { id: 2, asset_code: 'A.H-CAM-022', brand: 'SINOTRUK', model: null, category_code: 'truck_dumper' } }
