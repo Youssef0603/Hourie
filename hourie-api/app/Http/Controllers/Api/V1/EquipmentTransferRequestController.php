@@ -137,7 +137,8 @@ class EquipmentTransferRequestController extends Controller
         $this->ensureCanManage($request);
         $this->ensureStatus($transfer, [EquipmentTransfer::PLANNED]);
         $data = $request->validate([
-            'departed_on' => ['required', 'date', 'before_or_equal:today'],
+            // Never before the request was made; a later date is fine.
+            'departed_on' => ['required', 'date', 'after_or_equal:'.$transfer->created_at->format('Y-m-d')],
             'departure_reading' => ['nullable', 'numeric', 'min:0', 'max:9999999999'],
             'note' => ['nullable', 'string', 'max:1000'],
         ]);

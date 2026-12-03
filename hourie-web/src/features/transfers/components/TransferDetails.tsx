@@ -98,6 +98,8 @@ export function TransferDetails({
               title={t('Départ du chantier')}
               dateLabel={t('Parti le')}
               unitLabel={unitLabel}
+              minDate={(transfer.created_at ?? '').slice(0, 10) || undefined}
+              allowFuture
               saving={saving}
               submitLabel={t('Confirmer le départ')}
               onCancel={() => setStep(null)}

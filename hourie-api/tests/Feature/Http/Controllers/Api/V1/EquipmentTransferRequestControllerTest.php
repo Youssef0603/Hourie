@@ -14,6 +14,7 @@ use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 uses(LazilyRefreshDatabase::class);
 
 beforeEach(function (): void {
+    $this->travelTo('2026-12-01 09:00:00');
     $this->crane = EquipmentCategory::query()->firstWhere('code', 'tower_crane') ?? EquipmentCategory::factory()->create(['code' => 'tower_crane', 'name' => 'Grues']);
     $this->gesco = Project::factory()->create(['name' => 'Gesco']);
     $this->bassam = Project::factory()->create(['name' => 'Bassam']);
@@ -85,7 +86,9 @@ it('closes the transfer on arrival even when nobody confirmed the departure', fu
 it('never accepts an arrival before the departure, but accepts a later date', function () {
     $id = requestCrane($this);
     $this->postJson("/api/v1/transfers/{$id}/plan", ['equipment_id' => $this->machine->id]);
-    $this->postJson("/api/v1/transfers/{$id}/depart", ['departed_on' => '2026-12-02']);
+    $this->postJson("/api/v1/transfers/{$id}/depart", ['departed_on' => '2026-11-30'])
+        ->assertUnprocessable()->assertJsonValidationErrors('departed_on');
+    $this->postJson("/api/v1/transfers/{$id}/depart", ['departed_on' => '2026-12-02'])->assertOk();
 
     $this->postJson("/api/v1/transfers/{$id}/receive", ['arrived_on' => '2026-12-01', 'arrival_condition' => 'ok'])
         ->assertUnprocessable()->assertJsonValidationErrors('arrived_on');
