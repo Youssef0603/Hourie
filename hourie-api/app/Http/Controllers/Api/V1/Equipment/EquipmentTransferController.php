@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1\Equipment;
 
+use App\Actions\Equipment\MoveEquipmentToSite;
 use App\Enums\EquipmentChangeSource;
 use App\Enums\EquipmentChangeType;
 use App\Http\Controllers\Controller;
@@ -10,8 +11,6 @@ use App\Http\Resources\Equipment\EquipmentResource;
 use App\Models\Equipment;
 use App\Models\EquipmentChange;
 use App\Models\EquipmentProjectAssignment;
-use App\Models\Location;
-use App\Models\Project;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -27,9 +26,7 @@ class EquipmentTransferController extends Controller
         $data = $request->validated();
 
         DB::transaction(function () use ($data, $equipment, $request): void {
-            $previousLocationId = $equipment->current_location_id;
-            $previousLocation = $previousLocationId === null ? null : Location::query()->find($previousLocationId);
-            $currentAssignment = $equipment->currentProjectAssignment()->with('project')->lockForUpdate()->first();
+            $currentAssignment = $equipment->currentProjectAssignment()->lockForUpdate()->first();
             $currentProjectId = $currentAssignment?->project_id;
             $submittedProjectId = $data['from_project_id'] ?? null;
 
@@ -39,44 +36,7 @@ class EquipmentTransferController extends Controller
                 ]);
             }
 
-            $destinationProject = Project::query()->findOrFail($data['to_project_id']);
-            $data['to_location_id'] ??= null;
-            $destinationLocation = $data['to_location_id'] === null
-                ? null
-                : Location::query()->findOrFail($data['to_location_id']);
-
-            $currentAssignment?->update(['ended_at' => now()]);
-
-            $newAssignment = EquipmentProjectAssignment::query()->create([
-                'equipment_id' => $equipment->id,
-                'project_id' => $data['to_project_id'],
-                'assigned_by_user_id' => $request->user()->id,
-                'assigned_at' => now(),
-            ]);
-
-            $equipment->update(['current_location_id' => $data['to_location_id'] ?? null]);
-
-            EquipmentChange::query()->create([
-                'equipment_id' => $equipment->id,
-                'actor_user_id' => $request->user()->id,
-                'change_type' => EquipmentChangeType::ProjectAssignmentChanged,
-                'source' => EquipmentChangeSource::Transfer,
-                'previous_values' => [
-                    'project_assignment_id' => $currentAssignment?->id,
-                    'project_id' => $data['from_project_id'],
-                    'location_id' => $previousLocationId,
-                    'project_name' => $currentAssignment?->project?->name,
-                    'location_name' => $previousLocation?->name,
-                ],
-                'new_values' => [
-                    'project_assignment_id' => $newAssignment->id,
-                    'project_id' => $data['to_project_id'],
-                    'location_id' => $data['to_location_id'],
-                    'project_name' => $destinationProject->name,
-                    'location_name' => $destinationLocation?->name,
-                ],
-                'occurred_at' => now(),
-            ]);
+            app(MoveEquipmentToSite::class)->handle($equipment, (int) $data['to_project_id'], $data['to_location_id'] ?? null, $request->user()->id);
         });
 
         return $this->resource($equipment);
@@ -105,6 +65,13 @@ class EquipmentTransferController extends Controller
 
             $previous = $change->previous_values ?? [];
             $next = $change->new_values ?? [];
+
+            // A move made by a transfer is part of that transfer's record: it is not undone from here.
+            if (($next['transfer_id'] ?? null) !== null) {
+                throw ValidationException::withMessages([
+                    'transfer' => ['Ce déplacement fait partie d’un transfert : il ne peut pas être annulé ici.'],
+                ]);
+            }
             $currentAssignment = $equipment->currentProjectAssignment()->lockForUpdate()->first();
             $expectedAssignmentId = $next['project_assignment_id'] ?? null;
             $expectedProjectId = $next['project_id'] ?? null;

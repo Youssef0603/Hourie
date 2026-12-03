@@ -22,6 +22,7 @@ const workspaceModules = () =>
     { section: "assets", label: fr.navigation.assets, path: "/assets/all", icon: "generators", group: "operations" },
     { section: "sites", label: fr.navigation.sites, path: "/sites", icon: "sites", group: "operations" },
     { section: "people", label: fr.navigation.people, path: "/people", icon: "people", group: "operations" },
+    { section: "transfers", label: fr.navigation.transfers, path: "/transfers", icon: "transfers", group: "operations" },
     { section: "insurance", label: fr.navigation.insurance, path: "/insurance", icon: "insurance", group: "administration" },
     { section: "bonds", label: fr.navigation.bonds, path: "/bonds", icon: "bonds", group: "administration" },
     { section: "temporary-admissions", label: fr.navigation.temporaryAdmissions, path: "/temporary-admissions", icon: "insurance", group: "administration" },

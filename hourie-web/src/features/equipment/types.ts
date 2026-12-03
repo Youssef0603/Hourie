@@ -283,6 +283,8 @@ export type EquipmentChange = {
   actor: NamedReference | null;
   occurred_at: string;
   can_remove: boolean;
+  /** The transfer this move closed, when it came from one. */
+  transfer_id?: number | null;
   transfer: {
     from: { project: string | null; location: string | null };
     to: { project: string | null; location: string | null };

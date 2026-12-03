@@ -6714,3 +6714,15 @@ html[dir="rtl"] .maintenance-form-grid select {
   max-width: 14rem;
   white-space: normal;
 }
+
+.transfer-history-open {
+  justify-self: start;
+  margin-top: 0.35rem;
+  border: 0;
+  padding: 0;
+  color: var(--color-primary);
+  background: none;
+  font-size: 0.7rem;
+  font-weight: 600;
+  cursor: pointer;
+}

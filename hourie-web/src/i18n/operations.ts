@@ -5,6 +5,7 @@ import { equipmentPhrases } from "./phrases/equipment";
 import { purchaseOrdersPhrases } from "./phrases/purchaseOrders";
 import { sharedPhrases } from "./phrases/shared";
 import { subcontractsPhrases } from "./phrases/subcontracts";
+import { transfersPhrases } from "./phrases/transfers";
 
 const french = {
   dashboard: {
@@ -637,6 +638,7 @@ const arabicPhrases: Record<string, string> = {
   ...equipmentPhrases,
   ...directoryPhrases,
   ...sharedPhrases,
+  ...transfersPhrases,
 };
 
 /** Translates a fixed French phrase; the phrase is shown as is in French. */

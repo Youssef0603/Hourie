@@ -106,6 +106,11 @@ const SubcontractsPage = lazy(() =>
     default: module.SubcontractsPage,
   })),
 );
+const TransfersPage = lazy(() =>
+  import("../../transfers/pages/TransfersPage").then((module) => ({
+    default: module.TransfersPage,
+  })),
+);
 const PurchaseOrdersPage = lazy(() =>
   import("../../purchase-orders/pages/PurchaseOrdersPage").then((module) => ({
     default: module.PurchaseOrdersPage,
@@ -1077,6 +1082,18 @@ export function EquipmentPage({
               projects={options?.projects ?? []}
               initialSubcontractId={route.section === "subcontracts" ? route.subcontractId : null}
               onSelect={(id) => navigate(id ? `/subcontracts/${id}` : "/subcontracts", true)}
+            />
+          </Suspense>
+        ) : activeSection === "transfers" ? (
+          <Suspense fallback={<FeaturePageLoading />}>
+            <TransfersPage
+              key={filterQuery}
+              canManage={user.permissions.transfer_equipment}
+              options={options}
+              initialTransferId={route.section === "transfers" ? route.transferId : null}
+              initialEquipmentId={Number(new URLSearchParams(filterQuery).get("equipment")) || null}
+              onSelect={(id) => navigate(`/transfers${id ? `/${id}` : ""}${filterQuery}`, true)}
+              relatedEquipmentContext={{ user, language, options }}
             />
           </Suspense>
         ) : activeSection === "purchase-orders" ? (

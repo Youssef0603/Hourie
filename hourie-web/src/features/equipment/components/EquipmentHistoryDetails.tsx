@@ -11,10 +11,16 @@ export function GeneratorTransferHistory({
   changes,
   canManage = false,
   onRemove,
+  onOpenTransfer,
+  onShowAll,
 }: {
   changes: Equipment["changes"];
   canManage?: boolean;
   onRemove?: (changeId: number) => Promise<void>;
+  /** Opens the transfer (request, departure, arrival) a move came from. */
+  onOpenTransfer?: (transferId: number) => void;
+  /** Opens the Transferts page filtered on this machine. */
+  onShowAll?: () => void;
 }) {
   const [page, setPage] = useState(0);
   const [removingId, setRemovingId] = useState<number | null>(null);
@@ -74,8 +80,14 @@ export function GeneratorTransferHistory({
             <ActionIcon name="transfer" />
             <div><small>{fr.equipment.transferToLabel}</small><strong>{transferPlace(change.transfer?.to)}</strong></div>
           </div>
+          {change.transfer_id && onOpenTransfer && (
+            <button type="button" className="transfer-history-open" onClick={() => onOpenTransfer(change.transfer_id!)}>{t("Voir le transfert")}</button>
+          )}
         </article>
       ))}
+      {onShowAll && (
+        <button type="button" className="transfer-history-open" onClick={onShowAll}>{t("Tous les transferts de ce matériel")}</button>
+      )}
       {pageCount > 1 && (
         <nav className="transfer-history-pagination" aria-label={t("Pagination des transferts")}>
           <button type="button" disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)}>{t("Précédent")}</button>

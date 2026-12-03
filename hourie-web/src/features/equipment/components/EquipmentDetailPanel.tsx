@@ -5,7 +5,6 @@ import { activeLanguage, fr, type Language } from "../../../i18n/fr";
 import { operationPhrase } from "../../../i18n/operations";
 import { ActionIcon } from "../../../shared/components/ActionIcon";
 import { LoadingSpinner } from "../../../shared/components/LoadingSpinner";
-import { Modal } from "../../../shared/components/Modal";
 import { assetCategory, categoryDisplayName, isAssetCategoryCode } from "../assetCategories";
 import { removeEquipmentTransfer } from "../api";
 import { catalogLabel } from "../catalogs";
@@ -25,10 +24,10 @@ import {
   EquipmentIdentificationDetails,
   GeneratorTechnicalDetails,
 } from "./EquipmentOverviewDetails";
-import { GeneratorTransferForm } from "./GeneratorTransferForm";
 import { takesFuel } from "../fuel";
 import { FuelSection } from "./FuelSection";
 import { MaintenanceSection } from "./MaintenanceSection";
+import { openWorkspacePath } from "../../../shared/workspaceNavigation";
 import {
   RelatedRecordDetailPanel,
   type RelatedRecordReference,
@@ -67,7 +66,6 @@ export function EquipmentDetailPanel({
   readOnly = false,
   nested = false,
 }: EquipmentDetailPanelProps) {
-  const [showTransfer, setShowTransfer] = useState(false);
   const [relatedRecord, setRelatedRecord] = useState<RelatedRecordReference | null>(null);
 
   if (!selected && !isLoadingDetail) return null;
@@ -94,7 +92,6 @@ export function EquipmentDetailPanel({
   ).trim().toLocaleLowerCase("fr-FR") === "vendu";
   const canManageEquipment = !readOnly && user.permissions.manage_equipment;
   const canDeleteEquipment = !readOnly && user.permissions.delete_equipment;
-  const canTransferEquipment = !readOnly && user.permissions.transfer_equipment;
   const canManageMaintenance = !readOnly && user.permissions.manage_maintenance;
   const canDeleteMaintenance = !readOnly && user.permissions.delete_maintenance;
   const transferChanges = selected?.changes.filter((change) => change.source === "transfer") ?? [];
@@ -158,8 +155,6 @@ export function EquipmentDetailPanel({
                   canDelete={canDeleteEquipment}
                   onEdit={() => onEditingChange(true)}
                   onDelete={onDelete}
-                  canTransfer={canTransferEquipment}
-                  onTransfer={() => setShowTransfer(true)}
                 />
 
                 <EquipmentDetailSection title={fr.equipment.assignment} icon="location" defaultOpen={hasAssignment} className="detail-assignment">
@@ -169,6 +164,8 @@ export function EquipmentDetailPanel({
                 <EquipmentDetailSection title={fr.equipment.transferHistory} icon="transfer" defaultOpen={transferChanges.length > 0} className="detail-transfer-history">
                   <GeneratorTransferHistory
                     changes={transferChanges}
+                    onOpenTransfer={(transferId) => openWorkspacePath(`/transfers/${transferId}`)}
+                    onShowAll={() => openWorkspacePath(`/transfers?equipment=${selected.id}`)}
                     canManage={canManageEquipment}
                     onRemove={async (changeId) => {
                       onChanged(await removeEquipmentTransfer(selected.id, changeId));
@@ -270,19 +267,6 @@ export function EquipmentDetailPanel({
                 </EquipmentDetailSection>
               </div>
 
-              {showTransfer && options && (
-                <Modal title={fr.equipment.transferTitle} onClose={() => setShowTransfer(false)}>
-                  <GeneratorTransferForm
-                    equipment={selected}
-                    options={options}
-                    onCancel={() => setShowTransfer(false)}
-                    onTransferred={(equipment) => {
-                      setShowTransfer(false);
-                      onChanged(equipment);
-                    }}
-                  />
-                </Modal>
-              )}
             </>
           )}
         </aside>
@@ -323,22 +307,17 @@ function DetailActions({
   canDelete,
   onEdit,
   onDelete,
-  canTransfer,
-  onTransfer,
 }: {
   isOtherAsset: boolean;
   canManage: boolean;
   canDelete: boolean;
   onEdit: () => void;
   onDelete: () => void;
-  canTransfer: boolean;
-  onTransfer: () => void;
 }) {
   return (
     <div className="detail-primary-actions">
       {canManage && <DetailIconButton icon="edit" label={fr.common.edit} onClick={onEdit} />}
       {canDelete && <button className="danger-button detail-delete-button" type="button" onClick={onDelete}><ActionIcon name="delete" />{isOtherAsset ? fr.assets.delete : fr.equipment.deleteGenerator}</button>}
-      {canTransfer && <button className="equipment-transfer-button detail-toolbar-button" type="button" onClick={onTransfer}><ActionIcon name="transfer" />{fr.equipment.transfer}</button>}
     </div>
   );
 }

@@ -165,7 +165,9 @@ class EquipmentResource extends JsonResource
                 'actor' => $change->actor === null ? null : ['id' => $change->actor->id, 'name' => $change->actor->name],
                 'occurred_at' => $change->occurred_at->toISOString(),
                 'transfer' => $transfer,
-                'can_remove' => $transfer !== null && $change->id === $latestTransferId,
+                // The transfer (request, departure, arrival) this move closed, when it came from one.
+                'transfer_id' => $change->new_values['transfer_id'] ?? null,
+                'can_remove' => $transfer !== null && $change->id === $latestTransferId && ($change->new_values['transfer_id'] ?? null) === null,
             ];
         });
     }
