@@ -129,7 +129,10 @@ export function TransferDetails({
           )}
 
           {transfer.closing_note && (
-            <div className="closed-record-notice"><strong>{transferStatusLabel(status)}</strong><p>{transfer.closing_note}</p></div>
+            <div className="transfer-closed">
+              <small>{status === 'refused' ? t('Motif du refus') : t('Motif de l’annulation')}</small>
+              <p>{transfer.closing_note}</p>
+            </div>
           )}
 
           <section>

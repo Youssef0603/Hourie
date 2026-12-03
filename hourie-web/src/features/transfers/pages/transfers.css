@@ -302,3 +302,26 @@ html[dir='rtl'] .transfer-picker .search-field input {
 .transfer-panel .transfer-next button:only-child {
   grid-column: 1 / -1;
 }
+
+.transfer-closed {
+  display: grid;
+  gap: 0.15rem;
+  margin-top: 0.6rem;
+  border: 1px solid var(--color-border);
+  border-inline-start: 3px solid #8b9099;
+  border-radius: 0.35rem;
+  padding: 0.55rem 0.85rem;
+  background: var(--color-surface);
+}
+
+.transfer-closed small {
+  color: var(--color-text-muted);
+  font-size: 0.64rem;
+}
+
+.transfer-closed p {
+  margin: 0;
+  color: var(--color-text-strong);
+  font-size: 0.78rem;
+  overflow-wrap: anywhere;
+}

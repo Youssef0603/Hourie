@@ -91,4 +91,6 @@ export const transfersPhrases: Record<string, string> = {
   "Rechercher une machine": "البحث عن معدة",
   "Code, marque ou chantier…": "الرمز، العلامة أو الورشة…",
   "Aucune machine ne correspond à cette recherche.": "لا توجد معدة تطابق هذا البحث.",
+  "Motif du refus": "سبب الرفض",
+  "Motif de l’annulation": "سبب الإلغاء",
 };
