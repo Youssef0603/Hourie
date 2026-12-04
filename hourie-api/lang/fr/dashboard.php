@@ -7,7 +7,7 @@ return [
     'repair_description' => ':out_of_service hors service et :faulty défectueux',
     'repair_description_faulty' => 'Équipements signalés comme défectueux',
     'maintenance_title' => ':count maintenances à planifier',
-    'maintenance_description' => ':overdue dépassée(s), :upcoming à moins de 50 heures',
+    'maintenance_description' => ':overdue en retard, :upcoming à prévoir bientôt',
     'deadlines_title' => ':count échéances administratives',
     'deadlines_description' => ':overdue expirée(s), :upcoming dans les 30 prochains jours',
     'activity' => [

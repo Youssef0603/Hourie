@@ -1,3 +1,4 @@
+import type { MaintenanceSchedule } from "../maintenance/types";
 export type NamedReference = {
   id: number;
   name: string;
@@ -177,6 +178,8 @@ export type Equipment = EquipmentSummary & {
   observations: string | null;
   generator_details: GeneratorDetails | null;
   maintenances: EquipmentMaintenance[];
+  /** The next service by date and counter; null when none is planned. */
+  maintenance_schedule?: MaintenanceSchedule | null;
   changes: EquipmentChange[];
   images: EquipmentImage[];
   invoices: EquipmentInvoice[];

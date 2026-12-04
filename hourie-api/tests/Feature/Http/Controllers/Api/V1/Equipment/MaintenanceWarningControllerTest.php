@@ -2,6 +2,8 @@
 
 use App\Enums\UserRole;
 use App\Models\Equipment;
+use App\Models\EquipmentCategory;
+use App\Models\EquipmentFuelLog;
 use App\Models\EquipmentMaintenance;
 use App\Models\User;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
@@ -70,4 +72,49 @@ it('lists overdue and upcoming maintenance from each active generators latest in
         ->assertJsonPath('data.2.equipment.id', $upcomingEquipment->id)
         ->assertJsonPath('data.2.next_maintenance_date', '2026-10-05')
         ->assertJsonCount(3, 'data');
+});
+
+it('warns by kilometres from the latest fill-up, before and after the service is due', function () {
+    $this->travelTo('2026-12-01 08:00:00');
+    $category = EquipmentCategory::query()->firstWhere('code', 'truck_dumper')
+        ?? EquipmentCategory::factory()->create(['code' => 'truck_dumper']);
+    $truck = Equipment::factory()->create(['equipment_category_id' => $category->id]);
+    EquipmentMaintenance::factory()->for($truck)->create([
+        'maintenance_date' => '2026-09-15', 'meter_unit' => 'km', 'engine_hours' => 24800, 'maintenance_interval_hours' => 10000,
+        'next_maintenance_engine_hours' => 34800, 'next_maintenance_date' => null,
+    ]);
+    // An unrelated repair later on doesn't erase the planned service.
+    EquipmentMaintenance::factory()->for($truck)->create([
+        'maintenance_date' => '2026-10-28', 'intervention_type' => 'electrical', 'meter_unit' => 'km', 'engine_hours' => 28000,
+        'maintenance_interval_hours' => null, 'next_maintenance_engine_hours' => null, 'next_maintenance_date' => null,
+    ]);
+    $fill = fn (float $km) => EquipmentFuelLog::factory()->for($truck)->create(['filled_on' => '2026-11-30', 'meter_reading' => $km, 'meter_unit' => 'km']);
+    $this->actingAs(User::factory()->create(['role' => UserRole::Viewer]), 'web');
+
+    $fill(33000);
+    $this->getJson('/api/v1/maintenance-warnings')->assertJsonCount(0, 'data');
+    $this->getJson("/api/v1/equipment/{$truck->id}")
+        ->assertJsonPath('data.maintenance_schedule.status', 'ok')
+        ->assertJsonPath('data.maintenance_schedule.counter_remaining', 1800);
+
+    $fill(34500);
+    $this->getJson('/api/v1/maintenance-warnings')
+        ->assertJsonPath('data.0.status', 'due_soon')
+        ->assertJsonPath('data.0.meter_unit', 'km')
+        ->assertJsonPath('data.0.next_counter', 34800)
+        ->assertJsonPath('data.0.current_counter', 34500)
+        ->assertJsonPath('data.0.counter_remaining', 300);
+
+    $fill(35100);
+    $this->getJson('/api/v1/maintenance-warnings')
+        ->assertJsonPath('data.0.status', 'overdue')
+        ->assertJsonPath('data.0.counter_remaining', -300)
+        ->assertJsonPath('summary.overdue', 1);
+
+    // The service is done (same type, at the due counter): nothing left to warn about.
+    EquipmentMaintenance::factory()->for($truck)->create([
+        'maintenance_date' => '2026-12-01', 'meter_unit' => 'km', 'engine_hours' => 35150, 'maintenance_interval_hours' => 10000,
+        'next_maintenance_engine_hours' => 45150, 'next_maintenance_date' => null,
+    ]);
+    $this->getJson('/api/v1/maintenance-warnings')->assertJsonCount(0, 'data');
 });

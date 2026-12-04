@@ -54,6 +54,7 @@ export type WorkspaceRoute =
       equipmentId: null;
       siteId: null;
     }
+  | { section: "maintenance"; equipmentId: null; siteId: null }
   | {
       section: "transfers";
       transferId: number | null;
@@ -235,6 +236,8 @@ export function parseWorkspaceRoute(pathname: string): WorkspaceRoute {
       siteId: null,
       equipmentId: null,
     };
+  if (parts[0] === "maintenance" && parts.length === 1)
+    return { section: "maintenance", siteId: null, equipmentId: null };
   if (parts[0] === "settings" && parts.length === 1)
     return { section: "catalogs", siteId: null, equipmentId: null };
   if (

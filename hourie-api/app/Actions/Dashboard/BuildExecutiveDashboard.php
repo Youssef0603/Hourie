@@ -2,6 +2,7 @@
 
 namespace App\Actions\Dashboard;
 
+use App\Actions\Equipment\ListMaintenanceWarnings;
 use App\Enums\EquipmentChangeSource;
 use App\Enums\EquipmentChangeType;
 use App\Enums\EquipmentCondition;
@@ -18,9 +19,9 @@ class BuildExecutiveDashboard
 {
     private const ADMINISTRATIVE_HORIZON_DAYS = 90;
 
-    private const MAINTENANCE_WARNING_HOURS = 50;
-
     private const LIST_LIMIT = 8;
+
+    public function __construct(private ListMaintenanceWarnings $maintenanceWarnings) {}
 
     /** @return array<string, mixed> */
     public function handle(): array
@@ -41,7 +42,7 @@ class BuildExecutiveDashboard
             EquipmentCondition::Defective->value,
             EquipmentCondition::OutOfService->value,
         ], true));
-        $maintenanceByHours = $this->maintenanceByHours($equipment);
+        $maintenanceDue = $this->maintenanceWarnings->handle()['warnings'];
         $deadlines = $this->deadlines($today);
         $administrativeAttention = $deadlines->where('days_remaining', '<=', 30);
         $dataQuality = $this->dataQuality($equipment);
@@ -61,32 +62,13 @@ class BuildExecutiveDashboard
                 'availability_rate' => $equipment->isEmpty()
                     ? 0
                     : (int) round(($operationalEquipment / $equipment->count()) * 100),
-                'attention_points' => $repairRequired->count() + $maintenanceByHours->count() + $administrativeAttention->count(),
+                'attention_points' => $repairRequired->count() + $maintenanceDue->count() + $administrativeAttention->count(),
             ],
-            'priority_actions' => $this->priorityActions($repairRequired, $maintenanceByHours, $administrativeAttention),
+            'priority_actions' => $this->priorityActions($repairRequired, $maintenanceDue, $administrativeAttention),
             'deadlines' => $this->deadlineOverview($deadlines),
             'data_quality' => $dataQuality,
             'recent_activity' => $this->recentActivity(),
         ];
-    }
-
-    /** @param Collection<int, Equipment> $equipment @return Collection<int, array<string, mixed>> */
-    private function maintenanceByHours(Collection $equipment): Collection
-    {
-        return $equipment->map(function (Equipment $item): ?array {
-            $currentHours = $item->generatorDetails?->current_engine_hours;
-            $targetHours = $item->latestMaintenance?->next_maintenance_engine_hours;
-
-            if ($currentHours === null || $targetHours === null) {
-                return null;
-            }
-
-            $remaining = round((float) $targetHours - (float) $currentHours, 2);
-
-            return $remaining <= self::MAINTENANCE_WARNING_HOURS
-                ? ['equipment' => $item, 'hours_remaining' => $remaining]
-                : null;
-        })->filter()->values();
     }
 
     /** @return Collection<int, array<string, mixed>> */
@@ -192,11 +174,11 @@ class BuildExecutiveDashboard
 
     /**
      * @param  Collection<int, Equipment>  $repairRequired
-     * @param  Collection<int, array<string, mixed>>  $maintenanceByHours
+     * @param  Collection<int, array<string, mixed>>  $maintenanceDue
      * @param  Collection<int, array<string, mixed>>  $administrativeAttention
      * @return Collection<int, array<string, mixed>>
      */
-    private function priorityActions(Collection $repairRequired, Collection $maintenanceByHours, Collection $administrativeAttention): Collection
+    private function priorityActions(Collection $repairRequired, Collection $maintenanceDue, Collection $administrativeAttention): Collection
     {
         $actions = collect();
 
@@ -213,14 +195,14 @@ class BuildExecutiveDashboard
             ]);
         }
 
-        if ($maintenanceByHours->isNotEmpty()) {
-            $overdue = $maintenanceByHours->where('hours_remaining', '<=', 0)->count();
+        if ($maintenanceDue->isNotEmpty()) {
+            $overdue = $maintenanceDue->where('schedule.status', 'overdue')->count();
             $actions->push([
                 'key' => 'maintenance',
-                'title' => __('dashboard.maintenance_title', ['count' => $maintenanceByHours->count()]),
-                'description' => __('dashboard.maintenance_description', ['overdue' => $overdue, 'upcoming' => $maintenanceByHours->count() - $overdue]),
+                'title' => __('dashboard.maintenance_title', ['count' => $maintenanceDue->count()]),
+                'description' => __('dashboard.maintenance_description', ['overdue' => $overdue, 'upcoming' => $maintenanceDue->count() - $overdue]),
                 'severity' => $overdue > 0 ? 'critical' : 'warning',
-                'path' => '/assets/generator',
+                'path' => '/maintenance',
             ]);
         }
 

@@ -106,6 +106,11 @@ const SubcontractsPage = lazy(() =>
     default: module.SubcontractsPage,
   })),
 );
+const MaintenancePage = lazy(() =>
+  import("../../maintenance/pages/MaintenancePage").then((module) => ({
+    default: module.MaintenancePage,
+  })),
+);
 const TransfersPage = lazy(() =>
   import("../../transfers/pages/TransfersPage").then((module) => ({
     default: module.TransfersPage,
@@ -1083,6 +1088,10 @@ export function EquipmentPage({
               initialSubcontractId={route.section === "subcontracts" ? route.subcontractId : null}
               onSelect={(id) => navigate(id ? `/subcontracts/${id}` : "/subcontracts", true)}
             />
+          </Suspense>
+        ) : activeSection === "maintenance" ? (
+          <Suspense fallback={<FeaturePageLoading />}>
+            <MaintenancePage relatedEquipmentContext={{ user, language, options }} />
           </Suspense>
         ) : activeSection === "transfers" ? (
           <Suspense fallback={<FeaturePageLoading />}>

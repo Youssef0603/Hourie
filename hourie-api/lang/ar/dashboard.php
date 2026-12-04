@@ -7,7 +7,7 @@ return [
     'repair_description' => ':out_of_service خارج الخدمة و :faulty معطلة',
     'repair_description_faulty' => 'معدات تم الإبلاغ عن أعطال فيها',
     'maintenance_title' => ':count عمليات صيانة يجب جدولتها',
-    'maintenance_description' => ':overdue متأخرة، و :upcoming متبقٍّ عليها أقل من 50 ساعة',
+    'maintenance_description' => ':overdue متأخرة، و :upcoming مستحقة قريبًا',
     'deadlines_title' => ':count استحقاقات إدارية',
     'deadlines_description' => ':overdue منتهية، و :upcoming خلال الثلاثين يومًا القادمة',
     'activity' => [

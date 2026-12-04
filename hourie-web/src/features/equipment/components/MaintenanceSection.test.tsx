@@ -30,7 +30,11 @@ const history = [
 ]
 
 function equipmentWith(maintenances: EquipmentMaintenance[]): Equipment {
-  return { id: 158, asset_code: 'A.H-CAM-158', maintenances } as unknown as Equipment
+  const maintenance_schedule = maintenances.length ? {
+    status: 'due_soon', last_maintenance_date: '2026-11-30', next_maintenance_date: '2027-05-30', days_until_due: 177,
+    meter_unit: 'km', next_counter: 34800, current_counter: 34500, counter_remaining: 300,
+  } : null
+  return { id: 158, asset_code: 'A.H-CAM-158', maintenances, maintenance_schedule } as unknown as Equipment
 }
 
 describe('maintenanceProfile', () => {
@@ -48,8 +52,10 @@ describe('MaintenanceSection', () => {
     render(<MaintenanceSection equipment={equipmentWith(history)} categoryCode="truck_dumper" employees={[]} catalogs={catalogs} canManage canDelete hideHeading onChanged={async () => {}} />)
 
     expect(screen.getByText('30/11/2026')).toBeInTheDocument()
-    expect(screen.getByText('30/05/2027')).toBeInTheDocument()
-    expect(screen.getByText('ou à 34 800 km')).toBeInTheDocument()
+    expect(screen.getByText('Reste 300 km')).toBeInTheDocument()
+    expect(screen.getByText('à 34 800 km')).toBeInTheDocument()
+    expect(screen.getByText('ou le 30/05/2027')).toBeInTheDocument()
+    expect(screen.getByText('À prévoir')).toBeInTheDocument()
     expect(screen.getByText('700 000 FCFA')).toBeInTheDocument()
 
     await userEvent.click(screen.getByRole('button', { name: /Voir les 3 intervention/ }))

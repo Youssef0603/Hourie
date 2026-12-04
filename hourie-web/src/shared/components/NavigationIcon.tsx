@@ -1,5 +1,5 @@
 type NavigationIconProps = {
-  name: 'dashboard' | 'generators' | 'sites' | 'people' | 'settings' | 'insurance' | 'bonds' | 'documents' | 'subcontracts' | 'transfers'
+  name: 'dashboard' | 'generators' | 'sites' | 'people' | 'settings' | 'insurance' | 'bonds' | 'documents' | 'subcontracts' | 'transfers' | 'maintenance'
 }
 
 export function NavigationIcon({ name }: NavigationIconProps) {
@@ -8,6 +8,7 @@ export function NavigationIcon({ name }: NavigationIconProps) {
   if (name === 'bonds') return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h10l4 4v14H5Z" /><path d="M15 3v5h4M8 12h8M8 16h5" /><path d="m9 7 1.5 1.5L13 6" /></svg>
   if (name === 'subcontracts') return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6l1 2h3v15H5V6h3Z" /><path d="M9 4v3h6V4M8.5 12l2 2 4-4M8 17h8" /></svg>
   if (name === 'transfers') return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13M14 4l4 4-4 4M20 16H7M10 12l-4 4 4 4" /></svg>
+  if (name === 'maintenance') return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6.5a4 4 0 0 0-5.2 5.2L4 17l3 3 5.3-5.3a4 4 0 0 0 5.2-5.2L15 12l-3-3Z" /></svg>
   if (name === 'documents') return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h10l4 4v14H5Z" /><path d="M15 3v5h4M8 12h8M8 16h8" /></svg>
   if (name === 'generators') {
     return (

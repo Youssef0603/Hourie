@@ -3,7 +3,7 @@ import { fr } from '../../../i18n/fr'
 import { localized, operationPhrase as t } from '../../../i18n/operations'
 import { ApiError } from '../../../shared/api/http'
 import { ActionIcon } from '../../../shared/components/ActionIcon'
-import { formatAmount, formatDate, formatMoney } from '../../../shared/format'
+import { formatDate, formatMoney } from '../../../shared/format'
 import { deleteMaintenance, saveMaintenance } from '../api'
 import type {
   Equipment,
@@ -16,8 +16,9 @@ import { LoadingSpinner } from '../../../shared/components/LoadingSpinner'
 import { SearchableSelect } from '../../../shared/components/SearchableSelect'
 import { EmptyState } from '../../../shared/components/EmptyState'
 import { catalogLabel, catalogOptions } from '../catalogs'
-import { counterUnitLabel, maintenanceOperationLabel, maintenanceProfile } from '../maintenance'
+import { maintenanceOperationLabel, maintenanceProfile } from '../maintenance'
 import { MaintenanceLogsDialog } from './MaintenanceLogsDialog'
+import { counterRemainingLabel, counterTargetLabel, maintenanceStatusLabel } from '../../maintenance/maintenanceDisplay'
 
 type MaintenanceSectionProps = {
   equipment: Equipment
@@ -132,7 +133,6 @@ export function MaintenanceSection({
   const [technicianMode, setTechnicianMode] = useState<'internal' | 'external'>('internal')
   const [showLogs, setShowLogs] = useState(false)
   const profile = maintenanceProfile(categoryCode)
-  const unit = counterUnitLabel(profile.unit)
   const [form, setForm] = useState<FormState>(emptyForm)
   const [isSaving, setIsSaving] = useState(false)
   const [formError, setFormError] = useState<string | null>(null)
@@ -285,7 +285,7 @@ export function MaintenanceSection({
         <EmptyState compact icon="maintenance" title={fr.maintenance.empty} description={t('Les interventions enregistrées apparaîtront ici.')} />
       ) : (
         <>
-          <MaintenanceSummary equipment={equipment} unit={unit} catalogs={catalogs} />
+          <MaintenanceSummary equipment={equipment} catalogs={catalogs} />
           <button type="button" className="fuel-open-logs" onClick={() => setShowLogs(true)}>
             <ActionIcon name="history" />
             <span>{localized(`Voir les ${equipment.maintenances.length} intervention(s)`, `عرض ${equipment.maintenances.length} عملية صيانة`)}</span>
@@ -311,11 +311,15 @@ export function MaintenanceSection({
   )
 }
 
-function MaintenanceSummary({ equipment, unit, catalogs }: { equipment: Equipment; unit: string; catalogs: EquipmentFilterOptions['catalogs'] }) {
+function MaintenanceSummary({ equipment, catalogs }: { equipment: Equipment; catalogs: EquipmentFilterOptions['catalogs'] }) {
   const latest = equipment.maintenances[0]
   const totalCost = equipment.maintenances.reduce((sum, item) => sum + (item.cost === null ? 0 : Number(item.cost)), 0)
-  const nextDate = latest.next_maintenance_date
-  const isOverdue = nextDate !== null && nextDate < new Date().toISOString().slice(0, 10)
+  const schedule = equipment.maintenance_schedule
+  const nextDate = schedule ? schedule.next_maintenance_date : latest.next_maintenance_date
+  const isOverdue = schedule?.status === 'overdue'
+  const isDue = isOverdue || schedule?.status === 'due_soon'
+  const target = schedule ? counterTargetLabel(schedule) : null
+  const remaining = schedule ? counterRemainingLabel(schedule) : null
 
   return (
     <div className="fuel-summary">
@@ -324,11 +328,12 @@ function MaintenanceSummary({ equipment, unit, catalogs }: { equipment: Equipmen
         <strong>{formatDate(latest.maintenance_date)}</strong>
         <small>{catalogLabel(catalogs, 'maintenance_type', latest.intervention_type)}</small>
       </div>
-      <div className={isOverdue ? 'overdue' : undefined}>
+      <div className={isDue ? 'overdue' : undefined}>
         <span>{t('Prochaine maintenance')}</span>
-        <strong>{nextDate ? formatDate(nextDate) : '—'}</strong>
-        {latest.next_maintenance_engine_hours !== null && <small>{localized(`ou à ${formatAmount(latest.next_maintenance_engine_hours)} ${unit}`, `أو عند ${formatAmount(latest.next_maintenance_engine_hours)} ${unit}`)}</small>}
-        {isOverdue && <small>{t('En retard')}</small>}
+        <strong>{remaining ?? (nextDate ? formatDate(nextDate) : '—')}</strong>
+        {target && <small>{localized(`à ${target}`, `عند ${target}`)}</small>}
+        {remaining && nextDate && <small>{localized(`ou le ${formatDate(nextDate)}`, `أو يوم ${formatDate(nextDate)}`)}</small>}
+        {isDue && schedule && <small>{maintenanceStatusLabel(schedule.status)}</small>}
       </div>
       <div>
         <span>{t('Coût total')}</span>

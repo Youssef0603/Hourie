@@ -2,11 +2,13 @@
 
 namespace App\Http\Resources\Equipment;
 
+use App\Actions\Equipment\ListMaintenanceWarnings;
 use App\Enums\EquipmentChangeSource;
 use App\Models\Location;
 use App\Models\Project;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 
 class EquipmentResource extends JsonResource
@@ -38,6 +40,12 @@ class EquipmentResource extends JsonResource
                 'sold_to' => $this->generatorDetails->sold_to,
             ]),
             'maintenances' => EquipmentMaintenanceResource::collection($this->whenLoaded('maintenances')),
+            // The next service, by date and by counter, and how close it is.
+            'maintenance_schedule' => $this->whenLoaded('maintenances', function (): ?array {
+                $schedule = app(ListMaintenanceWarnings::class)->forEquipment($this->resource);
+
+                return $schedule === null ? null : Arr::except($schedule, 'urgency');
+            }),
             'images' => $this->whenLoaded('images', fn () => $this->images->map(fn ($image) => [
                 'id' => $image->id,
                 'url' => route('equipment.images.show', [$this->resource, $image], false),

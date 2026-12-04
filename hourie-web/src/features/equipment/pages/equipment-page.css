@@ -6726,3 +6726,9 @@ html[dir="rtl"] .maintenance-form-grid select {
   font-weight: 600;
   cursor: pointer;
 }
+
+.maintenance-due-detail {
+  display: block;
+  color: var(--color-text-muted);
+  font-size: 0.62rem;
+}
