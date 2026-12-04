@@ -1,6 +1,7 @@
 import { useRef, useState, type DragEvent, type KeyboardEvent } from "react";
 import { ActionIcon } from "./ActionIcon";
 import { localized, operationPhrase } from "../../i18n/operations";
+import { canCompressImages, compressImages } from "../compressImage";
 
 type DocumentUploadDropzoneProps = {
   title: string;
@@ -15,14 +16,22 @@ type FileUploadDropzoneProps = Omit<DocumentUploadDropzoneProps, "maxSizeMb"> & 
   accept: string;
   maxSizeMb: number;
   validateType: (file: File) => string | null;
+  /** Reworks the files (photo compression) before their size is checked. */
+  prepare?: (files: File[]) => Promise<File[]>;
 };
 
-function FileUploadDropzone({ title, description, compact = false, disabled = false, onFiles, accept, maxSizeMb, validateType }: FileUploadDropzoneProps) {
+function FileUploadDropzone({ title, description, compact = false, disabled = false, onFiles, accept, maxSizeMb, validateType, prepare }: FileUploadDropzoneProps) {
   const input = useRef<HTMLInputElement>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [validationError, setValidationError] = useState("");
 
   function selectFiles(files: File[]) {
+    if (input.current) input.current.value = "";
+    if (prepare && files.every((file) => validateType(file) === null)) void prepare(files).then(checkAndSend);
+    else checkAndSend(files);
+  }
+
+  function checkAndSend(files: File[]) {
     const typeError = files.map(validateType).find((error) => error !== null);
     const oversized = files.find((file) => file.size > maxSizeMb * 1024 * 1024);
     if (typeError) setValidationError(typeError);
@@ -31,7 +40,6 @@ function FileUploadDropzone({ title, description, compact = false, disabled = fa
       setValidationError("");
       if (!disabled && files.length > 0) onFiles(files);
     }
-    if (input.current) input.current.value = "";
   }
 
   function openPicker(event?: KeyboardEvent<HTMLDivElement>) {
@@ -71,6 +79,7 @@ export function DocumentUploadDropzone(props: DocumentUploadDropzoneProps) {
 export function ImageUploadDropzone(props: DocumentUploadDropzoneProps) {
   return <FileUploadDropzone
     {...props}
+    prepare={canCompressImages() ? compressImages : undefined}
     description={props.description ?? operationPhrase("JPG, PNG ou WebP · 5 Mo maximum par photo")}
     accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
     maxSizeMb={5}
