@@ -45,12 +45,14 @@ function reportBreakdown($test, array $overrides = [])
 
 it('lets a Chef de chantier report a breakdown with a photo, and the mechanic take and close it', function () {
     $this->actingAs(breakdownUser(UserRole::SiteManager, $this->bassam), 'web');
+    $this->getJson("/api/v1/equipment/{$this->truck->id}")->assertJsonPath('data.has_breakdowns', false)->assertJsonPath('data.has_fuel_logs', false);
     $response = reportBreakdown($this, ['photos' => [UploadedFile::fake()->image('fuite.jpg')]])
         ->assertCreated()
         ->assertJsonPath('data.status', 'reported')
         ->assertJsonPath('data.project.name', 'Bassam')
         ->assertJsonPath('data.days_stopped', 2);
     $id = $response->json('data.id');
+    $this->getJson("/api/v1/equipment/{$this->truck->id}")->assertJsonPath('data.has_breakdowns', true);
     $this->get($response->json('data.photos.0.url'))->assertOk()->assertHeader('X-Content-Type-Options', 'nosniff');
     $this->getJson('/api/v1/breakdowns')->assertJsonCount(1, 'data');
     $this->postJson("/api/v1/breakdowns/{$id}/take")->assertForbidden();

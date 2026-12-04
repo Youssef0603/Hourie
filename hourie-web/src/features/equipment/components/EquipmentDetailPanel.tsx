@@ -235,7 +235,7 @@ export function EquipmentDetailPanel({
                   />
                 </EquipmentDetailSection>
 
-                <EquipmentDetailSection title={operationPhrase("Pannes")} icon="maintenance" defaultOpen>
+                <EquipmentDetailSection title={operationPhrase("Pannes")} icon="maintenance" defaultOpen={selected.has_breakdowns === true}>
                     <BreakdownSection
                       key={selected.id}
                       equipmentId={selected.id}
@@ -261,7 +261,7 @@ export function EquipmentDetailPanel({
                   </EquipmentDetailSection>
 
                 {takesFuel(categoryCode) && (
-                  <EquipmentDetailSection title={operationPhrase("Carburant")} icon="fuel" defaultOpen>
+                  <EquipmentDetailSection title={operationPhrase("Carburant")} icon="fuel" defaultOpen={selected.has_fuel_logs === true}>
                     <FuelSection
                       key={selected.id}
                       equipmentId={selected.id}

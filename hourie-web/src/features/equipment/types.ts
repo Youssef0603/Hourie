@@ -180,6 +180,8 @@ export type Equipment = EquipmentSummary & {
   observations: string | null;
   generator_details: GeneratorDetails | null;
   maintenances: EquipmentMaintenance[];
+  has_breakdowns?: boolean;
+  has_fuel_logs?: boolean;
   /** The next service by date and counter; null when none is planned. */
   maintenance_schedule?: MaintenanceSchedule | null;
   changes: EquipmentChange[];

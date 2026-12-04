@@ -40,6 +40,9 @@ class EquipmentResource extends JsonResource
                 'sold_to' => $this->generatorDetails->sold_to,
             ]),
             'maintenances' => EquipmentMaintenanceResource::collection($this->whenLoaded('maintenances')),
+            // Sections loaded on their own: the detail panel opens them only when they hold something.
+            'has_breakdowns' => $this->whenLoaded('maintenances', fn (): bool => $this->resource->breakdowns()->exists()),
+            'has_fuel_logs' => $this->whenLoaded('maintenances', fn (): bool => $this->resource->fuelLogs()->exists()),
             // The next service, by date and by counter, and how close it is.
             'maintenance_schedule' => $this->whenLoaded('maintenances', function (): ?array {
                 $schedule = app(ListMaintenanceWarnings::class)->forEquipment($this->resource);
