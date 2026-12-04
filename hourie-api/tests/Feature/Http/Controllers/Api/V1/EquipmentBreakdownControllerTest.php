@@ -107,3 +107,26 @@ it('does not send a broken-down machine on a transfer, and its repair keeps the 
     $this->postJson("/api/v1/breakdowns/{$id}/repair", ['repaired_on' => '2026-12-04', 'repair_description' => 'Réparé', 'intervention_type' => 'mechanical'])->assertOk();
     $this->getJson('/api/v1/maintenance-warnings')->assertJsonPath('data.0.next_maintenance_date', '2026-12-05');
 });
+
+it('makes a stopped machine Défectueux and gives its état back when the last breakdown is repaired', function () {
+    $this->actingAs(breakdownUser(UserRole::Manager), 'web');
+    $repair = fn (int $id) => $this->postJson("/api/v1/breakdowns/{$id}/repair", ['repaired_on' => '2026-12-04', 'repair_description' => 'ok', 'intervention_type' => 'mechanical'])->assertOk();
+
+    reportBreakdown($this, ['is_stopped' => '0']);
+    expect($this->truck->fresh()->condition)->toBe('good');
+
+    $first = reportBreakdown($this)->json('data.id');
+    $second = reportBreakdown($this)->json('data.id');
+    expect($this->truck->fresh()->condition)->toBe('defective');
+
+    $repair($first);
+    expect($this->truck->fresh()->condition)->toBe('defective');
+    $repair($second);
+    expect($this->truck->fresh()->condition)->toBe('good');
+
+    // An état chosen by hand meanwhile stays.
+    $third = reportBreakdown($this)->json('data.id');
+    $this->truck->update(['condition' => 'out_of_service']);
+    $repair($third);
+    expect($this->truck->fresh()->condition)->toBe('out_of_service');
+});

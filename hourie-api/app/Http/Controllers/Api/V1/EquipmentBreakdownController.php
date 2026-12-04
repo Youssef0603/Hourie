@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Actions\Equipment\SyncBreakdownCondition;
 use App\Enums\EquipmentChangeSource;
 use App\Enums\EquipmentChangeType;
 use App\Http\Controllers\Controller;
@@ -114,6 +115,7 @@ class EquipmentBreakdownController extends Controller
                 'status' => EquipmentBreakdown::REPORTED,
             ]);
             $this->storePhotos($request, $breakdown, 'report');
+            app(SyncBreakdownCondition::class)->reported($breakdown, $request->user()->id);
 
             return $breakdown;
         });
@@ -183,6 +185,7 @@ class EquipmentBreakdownController extends Controller
                 'maintenance_id' => $maintenance->id,
             ]);
             $this->storePhotos($request, $breakdown, 'repair');
+            app(SyncBreakdownCondition::class)->repaired($breakdown, $request->user()->id);
         });
 
         return $this->show($breakdown->fresh());
