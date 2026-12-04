@@ -46,7 +46,6 @@ type PeoplePageProps = {
   currentUserId?: number | null;
   catalogs?: CatalogOption[];
   projects?: NamedReference[];
-  companyLocations?: NamedReference[];
   relatedEquipmentContext?: {
     user: AuthenticatedUser;
     language: Language;
@@ -61,7 +60,6 @@ export function PeoplePage({
   currentUserId = null,
   catalogs,
   projects,
-  companyLocations,
   relatedEquipmentContext,
 }: PeoplePageProps) {
   const [search, setSearch] = useState("");
@@ -206,7 +204,6 @@ export function PeoplePage({
             canManageManagerAccounts={canManageManagerAccounts}
             catalogs={catalogs}
             projects={projects}
-            companyLocations={companyLocations}
             onSaved={async () => {
               await refreshPeople();
               setShowForm(false);
@@ -399,7 +396,6 @@ export function PeoplePage({
             person={selectedPerson}
             catalogs={catalogs}
             projects={projects}
-            companyLocations={companyLocations}
             canManageManagerAccounts={canManageManagerAccounts}
             isSelf={selectedPerson.user !== null && selectedPerson.user.id === currentUserId}
             formId={personEditFormId}

@@ -16,7 +16,6 @@ type AddPersonFormProps = {
   canManageManagerAccounts: boolean;
   catalogs?: CatalogOption[];
   projects?: NamedReference[];
-  companyLocations?: NamedReference[];
   onSaved: () => Promise<void> | void;
 };
 
@@ -24,7 +23,6 @@ export function AddPersonForm({
   canManageManagerAccounts,
   catalogs,
   projects = [],
-  companyLocations = [],
   onSaved,
 }: AddPersonFormProps) {
   const [name, setName] = useState("");
@@ -34,7 +32,6 @@ export function AddPersonForm({
   const [employmentDate, setEmploymentDate] = useState("");
   const [birthDate, setBirthDate] = useState("");
   const [sites, setSites] = useState<SiteAssignmentDraft[]>([]);
-  const [companyLocationId, setCompanyLocationId] = useState("");
   const [createAccount, setCreateAccount] = useState(false);
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<
@@ -67,7 +64,6 @@ export function AddPersonForm({
         employment_date: employmentDate || null,
         birth_date: birthDate || null,
         sites: siteAssignmentsPayload(sites),
-        company_location_id: companyLocationId ? Number(companyLocationId) : null,
         create_account: createAccount,
         email: email.trim() || null,
         role: createAccount ? role : null,
@@ -174,24 +170,8 @@ export function AddPersonForm({
           <SiteAssignmentsEditor
             rows={sites}
             projects={projects}
-            onChange={(rows) => {
-              setSites(rows);
-              if (rows.length) setCompanyLocationId("");
-            }}
+            onChange={setSites}
           />
-          <label>
-            <span>{operationPhrase("Localisation interne")}</span>
-            <SearchableSelect
-              ariaLabel={operationPhrase("Localisation interne")}
-              value={companyLocationId}
-              onChange={(value) => {
-                setCompanyLocationId(value);
-                if (value) setSites([]);
-              }}
-              placeholder={operationPhrase("Aucune localisation")}
-              options={companyLocations.map((location) => ({ value: String(location.id), label: location.name }))}
-            />
-          </label>
         </div>
       </section>
       <section

@@ -141,7 +141,6 @@ describe('PeoplePage', () => {
         canAdd
         catalogs={catalogs}
         projects={[{ id: 1, name: 'Abidjan Tower' }]}
-        companyLocations={[{ id: 16, name: 'BUREAU' }]}
       />,
     )
 

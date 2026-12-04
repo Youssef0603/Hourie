@@ -18,7 +18,6 @@ type EditPersonFormProps = {
   person: EmployeeDetails;
   catalogs?: CatalogOption[];
   projects?: NamedReference[];
-  companyLocations?: NamedReference[];
   canManageManagerAccounts: boolean;
   /** The person being edited is the signed-in user, who cannot cut their own access. */
   isSelf?: boolean;
@@ -31,7 +30,6 @@ export function EditPersonForm({
   person,
   catalogs,
   projects = [],
-  companyLocations = [],
   canManageManagerAccounts,
   isSelf = false,
   formId,
@@ -64,7 +62,6 @@ export function EditPersonForm({
       .map((assignment) => assignment.project),
     ...projects,
   ];
-  const [companyLocationId, setCompanyLocationId] = useState(person.current_company_location ? String(person.current_company_location.id) : "");
   const [hasAccess, setHasAccess] = useState(person.user?.is_active ?? false);
   const [email, setEmail] = useState(person.email ?? "");
   const [role, setRole] = useState<
@@ -99,7 +96,6 @@ export function EditPersonForm({
           employment_date: employmentDate || null,
           birth_date: birthDate || null,
           sites: siteAssignmentsPayload(sites),
-          company_location_id: companyLocationId ? Number(companyLocationId) : null,
           has_access: hasAccess,
           email: email.trim() || null,
           role,
@@ -212,24 +208,8 @@ export function EditPersonForm({
           <SiteAssignmentsEditor
             rows={sites}
             projects={siteOptions}
-            onChange={(rows) => {
-              setSites(rows);
-              if (rows.length) setCompanyLocationId("");
-            }}
+            onChange={setSites}
           />
-          <label>
-            <span>{operationPhrase("Localisation interne")}</span>
-            <SearchableSelect
-              ariaLabel={operationPhrase("Localisation interne")}
-              value={companyLocationId}
-              onChange={(value) => {
-                setCompanyLocationId(value);
-                if (value) setSites([]);
-              }}
-              placeholder={operationPhrase("Aucune localisation")}
-              options={companyLocations.map((location) => ({ value: String(location.id), label: location.name }))}
-            />
-          </label>
         </div>
       </section>
       <section className="people-form-section account-access-section">

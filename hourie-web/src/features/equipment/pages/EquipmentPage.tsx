@@ -1155,11 +1155,6 @@ export function EquipmentPage({
               currentUserId={user.id}
               catalogs={options?.catalogs}
               projects={options?.projects}
-              companyLocations={options?.locations.filter(
-                (location) =>
-                  location.project_id === null &&
-                  location.location_type === "company_location",
-              )}
               relatedEquipmentContext={{ user, language, options }}
             />
           </Suspense>

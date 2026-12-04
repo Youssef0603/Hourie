@@ -100,7 +100,6 @@ export type CreateEmployeePayload = {
   birth_date: string | null
   /** Every site the person works on now; a site left out is ended today. */
   sites: Array<{ project_id: number; project_role: string; started_on: string | null }>
-  company_location_id: number | null
   create_account: boolean
   email: string | null
   role: UserRoleCode | null
@@ -117,7 +116,6 @@ export type UpdateEmployeePayload = {
   birth_date: string | null
   /** Every site the person works on now; a site left out is ended today. */
   sites: Array<{ project_id: number; project_role: string; started_on: string | null }>
-  company_location_id: number | null
   /** Off: the account is kept but can no longer log in. */
   has_access: boolean
   /** Only to rename an existing account; a new account gets one generated from the name. */
