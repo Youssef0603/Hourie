@@ -18,7 +18,9 @@ export type Breakdown = {
   taken_on: string | null
   expected_on: string | null
   repaired_on: string | null
-  repaired_by: NamedReference | null
+  /** Who did the repair, and who typed it in. */
+  repairer: string | null
+  closed_by: NamedReference | null
   repair_description: string | null
   cost: string | null
   photos: Array<{ id: number; stage: 'report' | 'repair'; original_name: string; url: string }>

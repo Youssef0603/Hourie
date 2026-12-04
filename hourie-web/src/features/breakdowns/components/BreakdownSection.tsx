@@ -3,7 +3,7 @@ import { localized, operationPhrase as t } from '../../../i18n/operations'
 import { ActionIcon } from '../../../shared/components/ActionIcon'
 import { EmptyState } from '../../../shared/components/EmptyState'
 import { formatDate } from '../../../shared/format'
-import type { CatalogOption } from '../../equipment/types'
+import type { CatalogOption, NamedReference } from '../../equipment/types'
 import { listBreakdowns } from '../api'
 import { breakdownStatusClass, breakdownStatusLabel, stoppedLabel } from '../breakdownDisplay'
 import type { Breakdown } from '../types'
@@ -16,12 +16,14 @@ export function BreakdownSection({
   canReport,
   canRepair,
   catalogs,
+  employees,
   onChanged,
 }: {
   equipmentId: number
   canReport: boolean
   canRepair: boolean
   catalogs: CatalogOption[]
+  employees: NamedReference[]
   onChanged: () => Promise<void> | void
 }) {
   const [items, setItems] = useState<Breakdown[]>([])
@@ -67,7 +69,7 @@ export function BreakdownSection({
         </ul>
       )}
       {reporting && <BreakdownReportForm equipmentId={equipmentId} onClose={() => setReporting(false)} onReported={(breakdown) => { setReporting(false); changed(breakdown) }} />}
-      {selected && <BreakdownDetails key={selected.id} breakdown={selected} canRepair={canRepair} catalogs={catalogs} onClose={() => setSelected(null)} onChanged={(breakdown) => { setSelected(breakdown); changed(breakdown) }} />}
+      {selected && <BreakdownDetails key={selected.id} breakdown={selected} canRepair={canRepair} catalogs={catalogs} employees={employees} onClose={() => setSelected(null)} onChanged={(breakdown) => { setSelected(breakdown); changed(breakdown) }} />}
     </section>
   )
 }

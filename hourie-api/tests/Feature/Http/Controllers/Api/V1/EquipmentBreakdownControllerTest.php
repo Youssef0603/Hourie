@@ -60,10 +60,14 @@ it('lets a Chef de chantier report a breakdown with a photo, and the mechanic ta
     $this->actingAs(breakdownUser(UserRole::Mechanic), 'web');
     $this->postJson("/api/v1/breakdowns/{$id}/take", ['expected_on' => '2026-12-06'])
         ->assertOk()->assertJsonPath('data.status', 'in_progress')->assertJsonPath('data.expected_on', '2026-12-06');
+    $this->postJson("/api/v1/breakdowns/{$id}/repair", ['repaired_on' => '2026-12-04', 'repair_description' => 'x', 'intervention_type' => 'mechanical'])
+        ->assertUnprocessable()->assertJsonValidationErrors('repairer_name');
     $this->postJson("/api/v1/breakdowns/{$id}/repair", ['repaired_on' => '2026-12-01', 'repair_description' => 'x', 'intervention_type' => 'mechanical'])
         ->assertUnprocessable()->assertJsonValidationErrors('repaired_on');
-    $this->postJson("/api/v1/breakdowns/{$id}/repair", ['repaired_on' => '2026-12-04', 'repair_description' => 'Flexible remplacé', 'intervention_type' => 'mechanical', 'cost' => 75000, 'meter_reading' => 30000])
-        ->assertOk()->assertJsonPath('data.status', 'repaired')->assertJsonPath('data.days_stopped', 2);
+    $this->postJson("/api/v1/breakdowns/{$id}/repair", ['repaired_on' => '2026-12-04', 'repairer_name' => 'Garage Diallo', 'repair_description' => 'Flexible remplacé', 'intervention_type' => 'mechanical', 'cost' => 75000, 'meter_reading' => 30000])
+        ->assertOk()->assertJsonPath('data.status', 'repaired')->assertJsonPath('data.days_stopped', 2)
+        ->assertJsonPath('data.repairer', 'Garage Diallo');
+    expect(EquipmentMaintenance::query()->sole()->technician_name)->toBe('Garage Diallo');
 
     $maintenance = EquipmentMaintenance::query()->sole();
     expect($maintenance->from_breakdown)->toBeTrue()
@@ -104,13 +108,13 @@ it('does not send a broken-down machine on a transfer, and its repair keeps the 
     $this->postJson("/api/v1/transfers/{$transfer}/plan", ['equipment_id' => $this->truck->id])->assertUnprocessable()->assertJsonValidationErrors('equipment_id');
     $this->getJson('/api/v1/dashboard')->assertJsonPath('data.priority_actions.0.key', 'breakdowns');
 
-    $this->postJson("/api/v1/breakdowns/{$id}/repair", ['repaired_on' => '2026-12-04', 'repair_description' => 'Réparé', 'intervention_type' => 'mechanical'])->assertOk();
+    $this->postJson("/api/v1/breakdowns/{$id}/repair", ['repaired_on' => '2026-12-04', 'repairer_name' => 'Garage Diallo', 'repair_description' => 'Réparé', 'intervention_type' => 'mechanical'])->assertOk();
     $this->getJson('/api/v1/maintenance-warnings')->assertJsonPath('data.0.next_maintenance_date', '2026-12-05');
 });
 
 it('makes a stopped machine Défectueux and gives its état back when the last breakdown is repaired', function () {
     $this->actingAs(breakdownUser(UserRole::Manager), 'web');
-    $repair = fn (int $id) => $this->postJson("/api/v1/breakdowns/{$id}/repair", ['repaired_on' => '2026-12-04', 'repair_description' => 'ok', 'intervention_type' => 'mechanical'])->assertOk();
+    $repair = fn (int $id) => $this->postJson("/api/v1/breakdowns/{$id}/repair", ['repaired_on' => '2026-12-04', 'repairer_name' => 'Garage Diallo', 'repair_description' => 'ok', 'intervention_type' => 'mechanical'])->assertOk();
 
     reportBreakdown($this, ['is_stopped' => '0']);
     expect($this->truck->fresh()->condition)->toBe('good');

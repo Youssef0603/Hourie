@@ -30,7 +30,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  */
 class EquipmentBreakdownController extends Controller
 {
-    private const RELATIONS = ['equipment.category', 'project', 'reportedBy', 'takenBy', 'repairedBy', 'photos'];
+    private const RELATIONS = ['equipment.category', 'project', 'reportedBy', 'takenBy', 'repairedBy', 'repairer', 'photos'];
 
     private const PHOTO_RULES = [
         'photos' => ['nullable', 'array', 'max:5'],
@@ -147,6 +147,8 @@ class EquipmentBreakdownController extends Controller
         $data = $request->validate([
             'repaired_on' => ['required', 'date', 'after_or_equal:'.$breakdown->reported_on->format('Y-m-d'), 'before_or_equal:today'],
             'repair_description' => ['required', 'string', 'max:2000'],
+            'repairer_employee_id' => ['nullable', 'integer', Rule::exists('employees', 'id')->where('is_active', true)],
+            'repairer_name' => ['nullable', 'string', 'max:255', 'required_without:repairer_employee_id'],
             'intervention_type' => ['required', Rule::exists('catalog_options', 'code')->where('group', 'maintenance_type')->where('is_active', true)],
             'cost' => ['nullable', 'numeric', 'min:0', 'max:999999999999'],
             'meter_reading' => ['nullable', 'numeric', 'min:0', 'max:9999999999'],
@@ -158,7 +160,8 @@ class EquipmentBreakdownController extends Controller
             $meterUnit = EquipmentCategory::maintenanceMeterUnit($equipment->category?->code);
             $maintenance = $equipment->maintenances()->make([
                 'created_by_user_id' => $request->user()->id,
-                'technician_employee_id' => $request->user()->employee?->id,
+                'technician_employee_id' => $data['repairer_employee_id'] ?? null,
+                'technician_name' => isset($data['repairer_employee_id']) ? null : $data['repairer_name'],
                 'maintenance_date' => $data['repaired_on'],
                 'intervention_type' => $data['intervention_type'],
                 'engine_hours' => $meterUnit === null ? null : ($data['meter_reading'] ?? null),
@@ -180,6 +183,8 @@ class EquipmentBreakdownController extends Controller
                 'status' => EquipmentBreakdown::REPAIRED,
                 'repaired_on' => $data['repaired_on'],
                 'repaired_by_user_id' => $request->user()->id,
+                'repairer_employee_id' => $data['repairer_employee_id'] ?? null,
+                'repairer_name' => isset($data['repairer_employee_id']) ? null : $data['repairer_name'],
                 'repair_description' => $data['repair_description'],
                 'cost' => $data['cost'] ?? null,
                 'maintenance_id' => $maintenance->id,

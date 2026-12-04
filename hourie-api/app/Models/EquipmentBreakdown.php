@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /** Something broke on a machine: reported by a site, taken by the workshop, repaired. */
 #[Fillable([
     'equipment_id', 'project_id', 'status', 'reported_on', 'reported_by_name', 'reported_by_user_id', 'description', 'is_stopped', 'changed_condition', 'condition_before',
-    'taken_by_user_id', 'taken_on', 'expected_on', 'repaired_on', 'repaired_by_user_id', 'repair_description', 'cost', 'maintenance_id',
+    'taken_by_user_id', 'taken_on', 'expected_on', 'repaired_on', 'repaired_by_user_id', 'repairer_employee_id', 'repairer_name', 'repair_description', 'cost', 'maintenance_id',
 ])]
 class EquipmentBreakdown extends Model
 {
@@ -53,6 +53,12 @@ class EquipmentBreakdown extends Model
     public function repairedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'repaired_by_user_id');
+    }
+
+    /** The employee who did the repair; null for an outside technician. */
+    public function repairer(): BelongsTo
+    {
+        return $this->belongsTo(Employee::class, 'repairer_employee_id');
     }
 
     public function photos(): HasMany

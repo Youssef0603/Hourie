@@ -131,7 +131,7 @@ export function BreakdownsPage({
         </FilterDrawer>
       )}
       {reporting && <BreakdownReportForm onClose={() => setReporting(false)} onReported={(breakdown) => { setReporting(false); changed(breakdown); select(breakdown.id) }} />}
-      {selected && <BreakdownDetails key={selected.id} breakdown={selected} canRepair={canRepair} catalogs={options?.catalogs ?? []} onClose={() => select(null)} onChanged={changed} onOpenEquipment={relatedEquipmentContext ? setEquipmentId : undefined} />}
+      {selected && <BreakdownDetails key={selected.id} breakdown={selected} canRepair={canRepair} catalogs={options?.catalogs ?? []} employees={options?.employees ?? []} onClose={() => select(null)} onChanged={changed} onOpenEquipment={relatedEquipmentContext ? setEquipmentId : undefined} />}
       {equipmentId !== null && relatedEquipmentContext && <RelatedEquipmentDetailPanel key={equipmentId} equipmentId={equipmentId} {...relatedEquipmentContext} onClose={() => setEquipmentId(null)} />}
     </main>
   )

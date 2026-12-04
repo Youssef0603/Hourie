@@ -34,7 +34,9 @@ class EquipmentBreakdownResource extends JsonResource
             'taken_on' => $this->taken_on?->format('Y-m-d'),
             'expected_on' => $this->expected_on?->format('Y-m-d'),
             'repaired_on' => $this->repaired_on?->format('Y-m-d'),
-            'repaired_by' => $person($this->repairedBy),
+            // Who did the repair, and who typed it in.
+            'repairer' => $this->repairer?->name ?? $this->repairer_name,
+            'closed_by' => $person($this->repairedBy),
             'repair_description' => $this->repair_description,
             'cost' => $this->cost,
             'photos' => $this->photos->map(fn ($photo): array => [

@@ -242,6 +242,7 @@ export function EquipmentDetailPanel({
                       canReport={canManageMaintenance}
                       canRepair={canManageMaintenance && user.site_scope === null}
                       catalogs={options?.catalogs ?? []}
+                      employees={options?.employees ?? []}
                       onChanged={onRefreshSelected}
                     />
                   </EquipmentDetailSection>

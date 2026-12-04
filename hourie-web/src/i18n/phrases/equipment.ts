@@ -180,4 +180,6 @@ export const equipmentPhrases: Record<string, string> = {
   "Quand une machine tombe en panne, signalez-la ici avec une photo.": "عند تعطل معدة، أبلغ عنها هنا مع صورة.",
   "Pas encore réparées": "لم تُصلح بعد",
   "En panne": "معطلة",
+  "Réparée par": "أصلحها",
+  "Saisi par": "أدخله",
 };
