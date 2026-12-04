@@ -36,6 +36,8 @@ export type EquipmentSummary = {
   origin: string | null;
   asset_details: Record<string, string | number | null> | null;
   condition: EquipmentCondition | null;
+  /** An open breakdown keeps it from working. */
+  is_broken_down?: boolean;
   usage_status: "in_use" | "not_in_use" | null;
   current_location:
     | (NamedReference & {

@@ -113,6 +113,9 @@ class EquipmentTransferRequestController extends Controller
             if ($busy !== null) {
                 throw ValidationException::withMessages(['equipment_id' => ["Ce matériel est déjà prévu sur le transfert {$busy->reference()}."]]);
             }
+            if ($equipment->breakdowns()->stopping()->exists()) {
+                throw ValidationException::withMessages(['equipment_id' => ['Ce matériel est en panne et à l’arrêt.']]);
+            }
             $fromProjectId = $equipment->currentProjectId();
             if ($fromProjectId !== null && $fromProjectId === $transfer->to_project_id) {
                 throw ValidationException::withMessages(['equipment_id' => ['Ce matériel est déjà sur le chantier de destination.']]);
@@ -235,6 +238,7 @@ class EquipmentTransferRequestController extends Controller
         $equipment = Equipment::query()
             ->where('is_active', true)
             ->where('equipment_category_id', $data['equipment_category_id'])
+            ->withExists(['breakdowns as is_broken_down' => fn ($query) => $query->stopping()])
             ->with(['currentProjectAssignment.project:id,name', 'currentLocation:id,name'])
             ->orderBy('asset_code')
             ->get();
@@ -257,6 +261,7 @@ class EquipmentTransferRequestController extends Controller
             'model' => $item->model,
             'condition' => $item->condition instanceof \BackedEnum ? $item->condition->value : $item->condition,
             'usage_status' => $item->usage_status,
+            'is_broken_down' => (bool) $item->is_broken_down,
             'project' => $item->currentProjectAssignment?->project === null ? null : [
                 'id' => $item->currentProjectAssignment->project->id,
                 'name' => $item->currentProjectAssignment->project->name,

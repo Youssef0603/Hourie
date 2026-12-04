@@ -27,6 +27,7 @@ import {
 import { takesFuel } from "../fuel";
 import { FuelSection } from "./FuelSection";
 import { MaintenanceSection } from "./MaintenanceSection";
+import { BreakdownSection } from "../../breakdowns/components/BreakdownSection";
 import { openWorkspacePath } from "../../../shared/workspaceNavigation";
 import {
   RelatedRecordDetailPanel,
@@ -233,6 +234,17 @@ export function EquipmentDetailPanel({
                     onChanged={onRefreshSelected}
                   />
                 </EquipmentDetailSection>
+
+                <EquipmentDetailSection title={operationPhrase("Pannes")} icon="maintenance" defaultOpen>
+                    <BreakdownSection
+                      key={selected.id}
+                      equipmentId={selected.id}
+                      canReport={canManageMaintenance}
+                      canRepair={canManageMaintenance && user.site_scope === null}
+                      catalogs={options?.catalogs ?? []}
+                      onChanged={onRefreshSelected}
+                    />
+                  </EquipmentDetailSection>
 
                 <EquipmentDetailSection title={operationPhrase("Maintenance")} icon="maintenance" defaultOpen={selected.maintenances.length > 0}>
                     <MaintenanceSection

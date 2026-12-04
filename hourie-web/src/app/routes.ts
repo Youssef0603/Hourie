@@ -55,6 +55,7 @@ export type WorkspaceRoute =
       siteId: null;
     }
   | { section: "maintenance"; equipmentId: null; siteId: null }
+  | { section: "breakdowns"; breakdownId: number | null; equipmentId: null; siteId: null }
   | {
       section: "transfers";
       transferId: number | null;
@@ -236,6 +237,8 @@ export function parseWorkspaceRoute(pathname: string): WorkspaceRoute {
       siteId: null,
       equipmentId: null,
     };
+  if (parts[0] === "breakdowns" && (parts.length === 1 || (id(parts[1]) && parts.length === 2)))
+    return { section: "breakdowns", breakdownId: id(parts[1]), siteId: null, equipmentId: null };
   if (parts[0] === "maintenance" && parts.length === 1)
     return { section: "maintenance", siteId: null, equipmentId: null };
   if (parts[0] === "settings" && parts.length === 1)
@@ -276,6 +279,8 @@ export function workspacePath(route: WorkspaceRoute): string {
     return route.peopleProjectId
       ? `/people/sites/${route.peopleProjectId}`
       : "/people";
+  if (route.section === "breakdowns")
+    return `/breakdowns${route.breakdownId ? `/${route.breakdownId}` : ""}`;
   if (route.section === "transfers")
     return `/transfers${route.transferId ? `/${route.transferId}` : ""}`;
   if (route.section === "subcontracts")

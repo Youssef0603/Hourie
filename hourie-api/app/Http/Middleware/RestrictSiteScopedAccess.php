@@ -19,6 +19,10 @@ class RestrictSiteScopedAccess
         'api/v1/equipment/*',
         'api/v1/equipment-filter-options',
         'api/v1/maintenance-warnings',
+        // He reports and follows breakdowns; closing them is refused to him.
+        'api/v1/breakdown-equipment-options',
+        'api/v1/breakdowns',
+        'api/v1/breakdowns/*',
     ];
 
     /**

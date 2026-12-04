@@ -86,6 +86,11 @@ class Equipment extends Model
             ->latest('id');
     }
 
+    public function breakdowns(): HasMany
+    {
+        return $this->hasMany(EquipmentBreakdown::class);
+    }
+
     public function fuelLogs(): HasMany
     {
         return $this->hasMany(EquipmentFuelLog::class)

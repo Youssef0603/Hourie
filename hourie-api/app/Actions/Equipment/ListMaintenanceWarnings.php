@@ -150,7 +150,7 @@ class ListMaintenanceWarnings
         }
 
         $planned = $history[$position];
-        $done = $history->take($position)->contains(fn (EquipmentMaintenance $later): bool => $later->intervention_type === $planned->intervention_type && $doneWhenDue($later, $planned));
+        $done = $history->take($position)->contains(fn (EquipmentMaintenance $later): bool => ! $later->from_breakdown && $later->intervention_type === $planned->intervention_type && $doneWhenDue($later, $planned));
 
         return $done ? null : $planned;
     }

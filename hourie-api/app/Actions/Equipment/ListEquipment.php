@@ -18,6 +18,8 @@ class ListEquipment
         $sort = $filters['sort'] ?? 'manufacture_year_desc';
 
         return $this->filteredQuery($filters)
+            // Shown as "En panne" in the lists.
+            ->withExists(['breakdowns as is_broken_down' => fn ($query) => $query->stopping()])
             ->with([
                 'category',
                 'currentLocation.parent',

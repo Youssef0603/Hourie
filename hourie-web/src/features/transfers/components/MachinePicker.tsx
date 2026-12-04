@@ -46,7 +46,7 @@ export function MachinePicker({
 
   // Free machines first, then busy ones, then those already promised or on the destination.
   const rank = (machine: AvailableMachine) => (blocked(machine) ? 2 : machine.usage_status === 'in_use' ? 1 : 0)
-  const blocked = (machine: AvailableMachine) => machine.open_transfer !== null || machine.project?.id === transfer.to_project?.id
+  const blocked = (machine: AvailableMachine) => Boolean(machine.is_broken_down) || machine.open_transfer !== null || machine.project?.id === transfer.to_project?.id
   const query = search.trim().toLocaleLowerCase('fr')
   const matches = (machine: AvailableMachine) => !query || [machine.asset_code, machine.brand, machine.model, machine.project?.name]
     .some((value) => value?.toLocaleLowerCase('fr').includes(query))
@@ -78,8 +78,8 @@ export function MachinePicker({
                     <strong>{machine.project?.name ?? t('Sans chantier')}</strong>
                     <small>{idle === null ? t('aucun plein enregistré') : localized(`dernier plein il y a ${idle} j`, `آخر تعبئة منذ ${idle} يوم`)}</small>
                   </span>
-                  <span className={`transfer-availability ${machine.open_transfer ? 'promised' : machine.project?.id === transfer.to_project?.id ? 'here' : machine.usage_status === 'in_use' ? 'busy' : 'free'}`}>
-                    {machine.open_transfer
+                  <span className={`transfer-availability ${machine.is_broken_down ? 'broken' : machine.open_transfer ? 'promised' : machine.project?.id === transfer.to_project?.id ? 'here' : machine.usage_status === 'in_use' ? 'busy' : 'free'}`}>
+                    {machine.is_broken_down ? t('En panne') : machine.open_transfer
                       ? localized(`${transferStatusLabel(machine.open_transfer.status)} · ${machine.open_transfer.reference}`, `${transferStatusLabel(machine.open_transfer.status)} · ${machine.open_transfer.reference}`)
                       : machine.project?.id === transfer.to_project?.id ? t('Déjà sur place')
                         : machine.usage_status === 'in_use' ? t('En utilisation') : t('Libre')}

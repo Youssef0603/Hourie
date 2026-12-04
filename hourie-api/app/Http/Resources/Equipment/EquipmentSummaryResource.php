@@ -34,6 +34,7 @@ class EquipmentSummaryResource extends JsonResource
             'asset_details' => $this->asset_details,
             'condition' => $this->condition,
             'usage_status' => $this->usage_status,
+            'is_broken_down' => (bool) ($this->resource->is_broken_down ?? false),
             'current_location' => $this->whenLoaded('currentLocation', function (): ?array {
                 if ($this->currentLocation === null) {
                     return null;

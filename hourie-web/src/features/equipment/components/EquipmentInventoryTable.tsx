@@ -29,7 +29,7 @@ export function EquipmentInventoryTable({
 
   const identifier: Column = {
     header: fr.equipment.number,
-    cell: (equipment) => <><strong>{equipment.display_id}</strong><span className="secondary-cell">{equipment.asset_code}</span></>,
+    cell: (equipment) => <><strong>{equipment.display_id}</strong><span className="secondary-cell">{equipment.asset_code}</span>{equipment.is_broken_down && <em className="insurance-status expired">{t("En panne")}</em>}</>,
   }
   const brand: Column = { header: fr.equipment.brand, cell: (equipment) => equipment.brand ?? fr.common.notProvided }
   const model: Column = { header: fr.equipment.model, cell: (equipment) => equipment.model ?? fr.common.notProvided }

@@ -1,0 +1,23 @@
+/* Breakdown reports ------------------------------------------------------ */
+
+.breakdown-form .breakdown-check { display: flex; flex-direction: row; align-items: center; gap: 0.5rem; }
+.breakdown-form .breakdown-check input { width: auto; min-height: 0; margin: 0; accent-color: var(--color-primary); }
+.breakdown-form input[type='file'],
+.breakdown-step input[type='file'] { padding: 0.4rem; height: auto; font-size: 0.72rem; }
+.breakdown-hint { color: var(--color-text-muted); font-size: 0.64rem; }
+
+.breakdown-panel .detail-primary-actions.breakdown-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.35rem; }
+.breakdown-panel .breakdown-actions button { width: 100%; height: 1.9rem; min-height: 1.9rem; justify-content: center; font-size: 0.7rem; }
+.breakdown-panel .breakdown-actions button:only-child { grid-column: 1 / -1; }
+
+.breakdown-step { display: grid; gap: 0.6rem; margin-top: 0.8rem; border: 1px solid var(--color-primary); border-radius: 0.35rem; padding: 0.8rem; background: white; }
+.breakdown-step-actions { display: flex; justify-content: flex-end; gap: 0.5rem; }
+.breakdown-panel .breakdown-text { margin: 0 0 0.7rem; color: var(--color-text-strong); font-size: 0.78rem; white-space: pre-line; overflow-wrap: anywhere; }
+.breakdown-link { border: 0; padding: 0; color: var(--color-primary); background: none; font: inherit; cursor: pointer; }
+.breakdown-cell { max-width: 18rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.breakdown-list { display: grid; gap: 0.35rem; margin: 0; padding: 0; list-style: none; }
+.breakdown-list button { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 0.6rem; border: 1px solid var(--color-border); border-radius: 0.3rem; padding: 0.45rem 0.6rem; background: white; text-align: start; cursor: pointer; }
+.breakdown-list button > span { display: grid; min-width: 0; gap: 0.1rem; }
+.breakdown-list strong { overflow: hidden; color: var(--color-text-strong); font-size: 0.74rem; text-overflow: ellipsis; white-space: nowrap; }
+.breakdown-list small { color: var(--color-text-muted); font-size: 0.64rem; }

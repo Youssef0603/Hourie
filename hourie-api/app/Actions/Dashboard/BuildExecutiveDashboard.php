@@ -8,6 +8,7 @@ use App\Enums\EquipmentChangeType;
 use App\Enums\EquipmentCondition;
 use App\Models\Bond;
 use App\Models\Equipment;
+use App\Models\EquipmentBreakdown;
 use App\Models\EquipmentChange;
 use App\Models\InsurancePolicy;
 use App\Models\Project;
@@ -43,6 +44,7 @@ class BuildExecutiveDashboard
             EquipmentCondition::OutOfService->value,
         ], true));
         $maintenanceDue = $this->maintenanceWarnings->handle()['warnings'];
+        $openBreakdowns = EquipmentBreakdown::query()->whereIn('status', EquipmentBreakdown::OPEN_STATUSES)->whereHas('equipment', fn ($query) => $query->where('is_active', true))->get();
         $deadlines = $this->deadlines($today);
         $administrativeAttention = $deadlines->where('days_remaining', '<=', 30);
         $dataQuality = $this->dataQuality($equipment);
@@ -62,13 +64,34 @@ class BuildExecutiveDashboard
                 'availability_rate' => $equipment->isEmpty()
                     ? 0
                     : (int) round(($operationalEquipment / $equipment->count()) * 100),
-                'attention_points' => $repairRequired->count() + $maintenanceDue->count() + $administrativeAttention->count(),
+                'attention_points' => $repairRequired->count() + $openBreakdowns->count() + $maintenanceDue->count() + $administrativeAttention->count(),
             ],
-            'priority_actions' => $this->priorityActions($repairRequired, $maintenanceDue, $administrativeAttention),
+            'priority_actions' => $this->breakdownActions($openBreakdowns)->concat($this->priorityActions($repairRequired, $maintenanceDue, $administrativeAttention))->values(),
             'deadlines' => $this->deadlineOverview($deadlines),
             'data_quality' => $dataQuality,
             'recent_activity' => $this->recentActivity(),
         ];
+    }
+
+    /**
+     * @param  Collection<int, EquipmentBreakdown>  $open
+     * @return Collection<int, array<string, mixed>>
+     */
+    private function breakdownActions(Collection $open): Collection
+    {
+        if ($open->isEmpty()) {
+            return collect();
+        }
+
+        $stopped = $open->where('is_stopped', true)->count();
+
+        return collect([[
+            'key' => 'breakdowns',
+            'title' => __('dashboard.breakdowns_title', ['count' => $open->count()]),
+            'description' => __('dashboard.breakdowns_description', ['stopped' => $stopped, 'waiting' => $open->where('status', EquipmentBreakdown::REPORTED)->count()]),
+            'severity' => $stopped > 0 ? 'critical' : 'warning',
+            'path' => '/breakdowns',
+        ]]);
     }
 
     /** @return Collection<int, array<string, mixed>> */

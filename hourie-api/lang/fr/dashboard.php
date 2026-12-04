@@ -6,6 +6,8 @@ return [
     'repair_title' => ':count équipements à réparer',
     'repair_description' => ':out_of_service hors service et :faulty défectueux',
     'repair_description_faulty' => 'Équipements signalés comme défectueux',
+    'breakdowns_title' => ':count panne(s) ouverte(s)',
+    'breakdowns_description' => ':stopped machine(s) à l’arrêt, :waiting pas encore prise(s) en charge',
     'maintenance_title' => ':count maintenances à planifier',
     'maintenance_description' => ':overdue en retard, :upcoming à prévoir bientôt',
     'deadlines_title' => ':count échéances administratives',

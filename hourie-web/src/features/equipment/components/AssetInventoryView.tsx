@@ -153,7 +153,7 @@ export function AssetInventoryView({ category, language, options, filters, searc
             <th>{fr.equipment.condition}</th><th>{fr.equipment.project}</th><th>{isCarTable ? fr.equipment.driver : fr.equipment.locationShort}</th>
           </tr></thead>
           <tbody>{!isLoading && result?.data.map((item) => <tr key={item.id} {...clickableRow(() => onOpen(item.id))}>
-            <td><strong>{item.display_id}</strong><span className="secondary-cell">{item.asset_code}</span></td>
+            <td><strong>{item.display_id}</strong><span className="secondary-cell">{item.asset_code}</span>{item.is_broken_down && <em className="insurance-status expired">{t("En panne")}</em>}</td>
             {isAllAssetsTable && <td>{item.category.code === 'generator' ? fr.navigation.generators : isAssetCategoryCode(item.category.code) ? assetCategoryLabel(item.category.code, language) : item.category.name}</td>}
             {hasModelColumn
               ? <><td>{equipmentBrandLabel(item)}</td><td>{item.model ?? fr.common.notProvided}</td><td>{isContainerTable ? item.supplier ?? fr.common.toComplete : item.serial_number ?? fr.common.toComplete}</td>{isCarTable && <td>{item.registration_number ?? fr.common.toComplete}</td>}</>

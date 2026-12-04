@@ -80,6 +80,7 @@ class EquipmentMaintenance extends Model
             'hydraulic_oil_changed' => 'boolean',
             'greasing_done' => 'boolean',
             'next_maintenance_date' => 'date:Y-m-d',
+            'from_breakdown' => 'boolean',
             'cost' => 'decimal:2',
         ];
     }

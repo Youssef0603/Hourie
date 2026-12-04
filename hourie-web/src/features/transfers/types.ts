@@ -48,6 +48,7 @@ export type AvailableMachine = {
   project: NamedReference | null
   location: string | null
   last_filled_on: string | null
+  is_broken_down?: boolean
   open_transfer: { id: number; reference: string; status: TransferStatus } | null
 }
 

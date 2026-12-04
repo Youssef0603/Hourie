@@ -106,6 +106,11 @@ const SubcontractsPage = lazy(() =>
     default: module.SubcontractsPage,
   })),
 );
+const BreakdownsPage = lazy(() =>
+  import("../../breakdowns/pages/BreakdownsPage").then((module) => ({
+    default: module.BreakdownsPage,
+  })),
+);
 const MaintenancePage = lazy(() =>
   import("../../maintenance/pages/MaintenancePage").then((module) => ({
     default: module.MaintenancePage,
@@ -260,7 +265,7 @@ export function EquipmentPage({
       return;
     }
     // A Chef de chantier only works with the equipment of his site.
-    if (user.site_scope && currentRoute.section !== "assets" && currentRoute.section !== "generators") {
+    if (user.site_scope && !["assets", "generators", "breakdowns"].includes(currentRoute.section)) {
       navigate("/assets/all", true);
       return;
     }
@@ -1087,6 +1092,17 @@ export function EquipmentPage({
               projects={options?.projects ?? []}
               initialSubcontractId={route.section === "subcontracts" ? route.subcontractId : null}
               onSelect={(id) => navigate(id ? `/subcontracts/${id}` : "/subcontracts", true)}
+            />
+          </Suspense>
+        ) : activeSection === "breakdowns" ? (
+          <Suspense fallback={<FeaturePageLoading />}>
+            <BreakdownsPage
+              canReport={user.permissions.manage_maintenance}
+              canRepair={user.permissions.manage_maintenance && user.site_scope === null}
+              options={options}
+              initialBreakdownId={route.section === "breakdowns" ? route.breakdownId : null}
+              onSelect={(id) => navigate(id ? `/breakdowns/${id}` : "/breakdowns", true)}
+              relatedEquipmentContext={{ user, language, options }}
             />
           </Suspense>
         ) : activeSection === "maintenance" ? (

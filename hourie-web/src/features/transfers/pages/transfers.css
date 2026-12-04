@@ -325,3 +325,5 @@ html[dir='rtl'] .transfer-picker .search-field input {
   font-size: 0.78rem;
   overflow-wrap: anywhere;
 }
+
+.transfer-availability.broken { color: var(--color-primary-dark); background: var(--color-primary-soft); }

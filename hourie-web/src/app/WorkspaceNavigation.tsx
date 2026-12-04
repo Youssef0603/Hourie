@@ -22,6 +22,7 @@ const workspaceModules = () =>
     { section: "assets", label: fr.navigation.assets, path: "/assets/all", icon: "generators", group: "operations" },
     { section: "sites", label: fr.navigation.sites, path: "/sites", icon: "sites", group: "operations" },
     { section: "people", label: fr.navigation.people, path: "/people", icon: "people", group: "operations" },
+    { section: "breakdowns", label: fr.navigation.breakdowns, path: "/breakdowns", icon: "breakdowns", group: "operations" },
     { section: "maintenance", label: fr.navigation.maintenance, path: "/maintenance", icon: "maintenance", group: "operations" },
     { section: "transfers", label: fr.navigation.transfers, path: "/transfers", icon: "transfers", group: "operations" },
     { section: "insurance", label: fr.navigation.insurance, path: "/insurance", icon: "insurance", group: "administration" },
@@ -72,7 +73,7 @@ export function WorkspaceSidebar({
 }) {
   const modules = workspaceModules()
     .filter((module) => showSubcontracts || module.section !== "subcontracts")
-    .filter((module) => !onlyAssets || module.section === "assets");
+    .filter((module) => !onlyAssets || module.section === "assets" || module.section === "breakdowns");
   const groups = [
     { key: null, label: null },
     { key: "operations", label: fr.navigation.operationsGroup },
