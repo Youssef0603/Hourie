@@ -4616,13 +4616,6 @@ html[dir="rtl"] .maintenance-form-grid select {
   color: var(--color-text-muted);
 }
 
-@media (max-width: 720px) {
-  .searchable-select .searchable-select-input,
-  .searchable-select-options {
-    font-size: 1rem;
-  }
-}
-
 .maintenance-form-actions {
   justify-content: flex-end;
   margin-top: 0.7rem;
@@ -4974,11 +4967,13 @@ html[dir="rtl"] .maintenance-form-grid select {
   }
 }
 
-@supports (-webkit-touch-callout: none) {
-  @media (max-width: 720px) {
-    :is(.detail-panel, .filter-drawer, .modal-panel) :is(input, select, textarea) {
-      font-size: 16px !important;
-    }
+/* Phones: typed fields and dropdowns share one compact size. Safari's zoom on
+   focus is switched off in main.tsx, so 16px is not needed. */
+@media (max-width: 720px) {
+  :is(.detail-panel, .filter-drawer, .modal-panel) :is(input, select, textarea),
+  .searchable-select .searchable-select-input,
+  .searchable-select-options {
+    font-size: 0.8125rem !important;
   }
 }
 
