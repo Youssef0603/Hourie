@@ -461,6 +461,19 @@ html :is(.workspace-shell, .modal-backdrop) label:has(> input:required, > select
     height: var(--control-height);
   }
 
+  /* iPhone shows no calendar icon of its own. */
+  input:is([type='date'], [type='datetime-local'], [type='month']) {
+    padding-inline-end: 2.25rem !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2318191c' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='5' width='17' height='15.5' rx='2'/%3E%3Cpath d='M8 3v4M16 3v4M3.5 10h17'/%3E%3C/svg%3E") !important;
+    background-repeat: no-repeat !important;
+    background-position: right 0.7rem center !important;
+    background-size: 1rem !important;
+  }
+
+  html[dir='rtl'] input:is([type='date'], [type='datetime-local'], [type='month']) {
+    background-position: left 0.7rem center !important;
+  }
+
   input::-webkit-date-and-time-value {
     min-height: 1.4em;
     margin: 0;
