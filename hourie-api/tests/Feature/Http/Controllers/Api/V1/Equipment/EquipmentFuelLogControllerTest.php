@@ -188,3 +188,64 @@ it('lets a Chef de chantier fill up his own site machines only, and keeps deleti
         ->deleteJson("/api/v1/equipment/{$onBassam->id}/fuel-logs/{$log->id}")->assertNoContent();
     expect($onBassam->changes()->where('change_type', EquipmentChangeType::FuelDeleted)->exists())->toBeTrue();
 });
+
+function fillUp(Equipment $truck, float $reading, string $date = '2026-11-30'): int
+{
+    return test()->actingAs(fuelManager(UserRole::Manager), 'web')
+        ->postJson("/api/v1/equipment/{$truck->id}/fuel-logs", ['filled_on' => $date, 'litres' => 30, 'meter_reading' => $reading])
+        ->assertCreated()->json('data.id');
+}
+
+function removeFillUp(Equipment $truck, int $id): void
+{
+    test()->deleteJson("/api/v1/equipment/{$truck->id}/fuel-logs/{$id}")->assertNoContent();
+}
+
+function odometerOf(Equipment $truck): ?float
+{
+    $value = $truck->fresh()->asset_details['odometer_km'] ?? null;
+
+    return $value === null ? null : (float) $value;
+}
+
+it('puts the odometer back when fill-ups are deleted, in any order', function (array $order) {
+    $truck = fuelEquipmentOf('truck_dumper');
+    $ids = [fillUp($truck, 25000, '2026-11-28'), fillUp($truck, 25080, '2026-11-29')];
+
+    removeFillUp($truck, $ids[$order[0]]);
+    removeFillUp($truck, $ids[$order[1]]);
+
+    expect(odometerOf($truck))->toBeNull();
+})->with(['newest first' => [[1, 0]], 'oldest first' => [[0, 1]]]);
+
+it('goes back to the value typed by hand, or to the next best fill-up', function () {
+    $truck = fuelEquipmentOf('truck_dumper', ['asset_details' => ['odometer_km' => 20000]]);
+    $high = fillUp($truck, 250000, '2026-11-29');
+    $older = fillUp($truck, 24000, '2026-11-20');
+
+    removeFillUp($truck, $high);
+    expect(odometerOf($truck))->toBe(24000.0);
+
+    removeFillUp($truck, $older);
+    expect(odometerOf($truck))->toBe(20000.0);
+});
+
+it('follows a corrected reading down', function () {
+    $truck = fuelEquipmentOf('truck_dumper', ['asset_details' => ['odometer_km' => 20000]]);
+    $id = fillUp($truck, 250000);
+
+    $this->patchJson("/api/v1/equipment/{$truck->id}/fuel-logs/{$id}", ['filled_on' => '2026-11-30', 'litres' => 30, 'meter_reading' => 25000])
+        ->assertOk();
+
+    expect(odometerOf($truck))->toBe(25000.0);
+});
+
+it('leaves a value changed by hand after the fill-up', function () {
+    $truck = fuelEquipmentOf('truck_dumper');
+    $id = fillUp($truck, 25000);
+    $truck->update(['asset_details' => ['odometer_km' => 26000]]);
+
+    removeFillUp($truck, $id);
+
+    expect(odometerOf($truck))->toBe(26000.0);
+});
