@@ -61,13 +61,13 @@ export function BreakdownReportForm({
         <div className="maintenance-form-grid">
           {!equipmentId && (
             <label className="field-wide">
-              <span>{t('Machine')} <em>*</em></span>
+              <span>{t('Machine')}</span>
               <SearchableSelect required ariaLabel={t('Machine')} value={chosen} onChange={setChosen} placeholder={fr.common.toComplete}
                 options={options.map((option) => ({ value: String(option.id), label: option.label }))} />
             </label>
           )}
           <label className="field-wide">
-            <span>{t('Qu’est-ce qui ne va pas ?')} <em>*</em></span>
+            <span>{t('Qu’est-ce qui ne va pas ?')}</span>
             <textarea required maxLength={2000} rows={3} value={description} onChange={(event) => setDescription(event.target.value)} />
           </label>
           <label className="breakdown-check field-wide">

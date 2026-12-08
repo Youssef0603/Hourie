@@ -103,7 +103,7 @@ export function RenewInsuranceDialog({
           </div>
         )}
         <label className="renewal-date">
-          {operationPhrase("Nouvelle date de début")}
+          <span>{operationPhrase("Nouvelle date de début")}</span>
           <input
             required
             type="date"
@@ -113,7 +113,7 @@ export function RenewInsuranceDialog({
           />
         </label>
         <label className="renewal-date">
-          {operationPhrase("Nouvelle date d’expiration")}
+          <span>{operationPhrase("Nouvelle date d’expiration")}</span>
           <input
             required
             type="date"
@@ -124,7 +124,7 @@ export function RenewInsuranceDialog({
           />
         </label>
         <label className="field-wide">
-          {operationPhrase("N° de police")}
+          <span>{operationPhrase("N° de police")}</span>
           <input
             required
             value={policyNumber}

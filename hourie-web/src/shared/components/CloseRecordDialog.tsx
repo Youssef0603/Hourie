@@ -57,7 +57,7 @@ export function CloseRecordDialog({
           </div>
         )}
         <label className="renewal-date">
-          {dateLabel}
+          <span>{dateLabel}</span>
           <input
             required
             type="date"

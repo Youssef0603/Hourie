@@ -595,7 +595,7 @@ export function TemporaryAdmissionDetails({
                   <form onSubmit={closeAdmission}>
                     <div className="temporary-admission-form-grid">
                       <label>
-                        {operationPhrase("Date de retour")}
+                        <span>{operationPhrase("Date de retour")}</span>
                         <input required type="date" name="returned_on" />
                       </label>
                       <label>
@@ -639,7 +639,7 @@ export function TemporaryAdmissionDetails({
                   <form onSubmit={clearCustoms}>
                     <div className="temporary-admission-form-grid">
                       <label>
-                        {operationPhrase("Date de dédouanement")}
+                        <span>{operationPhrase("Date de dédouanement")}</span>
                         <input required type="date" name="cleared_on" />
                       </label>
                       <label>
@@ -650,7 +650,7 @@ export function TemporaryAdmissionDetails({
                         />
                       </label>
                       <label className="field-wide">
-                        {operationPhrase("Droits de douane payés (FCFA)")}
+                        <span>{operationPhrase("Droits de douane payés (FCFA)")}</span>
                         <input
                           required
                           inputMode="numeric"

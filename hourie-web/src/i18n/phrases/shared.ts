@@ -2,6 +2,7 @@
 export const sharedPhrases: Record<string, string> = {
   // InvoiceEntryForm
   "N° de facture *": "رقم الفاتورة *",
+  "N° de facture": "رقم الفاتورة",
   "Date": "التاريخ",
   "Montant": "المبلغ",
   "Enregistrer la facture": "حفظ الفاتورة",

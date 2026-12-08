@@ -13,11 +13,13 @@ type SearchableSelectProps = {
   ariaLabel: string
   disabled?: boolean
   required?: boolean
+  /** Shows the * for a field checked on save, without the browser blocking the form. */
+  markRequired?: boolean
   searchable?: boolean
   includeEmpty?: boolean
 }
 
-export function SearchableSelect({ value, options, onChange, placeholder, ariaLabel, disabled = false, required = false, searchable = true, includeEmpty = true }: SearchableSelectProps) {
+export function SearchableSelect({ value, options, onChange, placeholder, ariaLabel, disabled = false, required = false, markRequired = false, searchable = true, includeEmpty = true }: SearchableSelectProps) {
   const [query, setQuery] = useState('')
   const buttonRef = useRef<HTMLButtonElement>(null)
   const normalizedQuery = normalizeSearch(query)
@@ -38,6 +40,7 @@ export function SearchableSelect({ value, options, onChange, placeholder, ariaLa
         onClick={() => { if (!open) buttonRef.current?.click() }}
         placeholder={placeholder}
         required={required && searchable}
+        data-required={required || markRequired || undefined}
         readOnly={!searchable}
         autoComplete="off"
       />

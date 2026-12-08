@@ -71,7 +71,7 @@ export function RenewAdmissionDialog({
           </div>
         )}
         <label className="renewal-date">
-          {operationPhrase("Date de l’AT")}
+          <span>{operationPhrase("Date de l’AT")}</span>
           <input
             required
             type="date"
@@ -82,7 +82,7 @@ export function RenewAdmissionDialog({
           />
         </label>
         <label className="renewal-date">
-          {operationPhrase("Durée de validité (mois)")}
+          <span>{operationPhrase("Durée de validité (mois)")}</span>
           <input
             required
             type="number"

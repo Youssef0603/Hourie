@@ -15,7 +15,7 @@ describe('AddGeneratorForm', () => {
       catalogs: [{ id: 1, group: 'equipment_condition', code: 'custom_sale', label_fr: 'Vendu', label_ar: null, color: '#A41831', sort_order: 1, is_active: true }],
     }} />)
 
-    expect(screen.getByLabelText('Acheteur *')).toBeRequired()
+    expect(screen.getByLabelText('Acheteur')).toBeRequired()
     expect(screen.getByPlaceholderText('Nom de l’acheteur')).toBeVisible()
   })
 })

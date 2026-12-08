@@ -137,9 +137,10 @@ export function BondForm({
             </h3>
             <div className="insurance-form-grid">
               <label>
-                {operationPhrase("Chantier")}
+                <span>{operationPhrase("Chantier")}</span>
                 <SearchableSelect
                   ariaLabel={operationPhrase("Chantier lié")}
+                  markRequired
                   value={siteId}
                   onChange={(value) => {
                     setSiteId(value);
@@ -154,9 +155,10 @@ export function BondForm({
                 />
               </label>
               <label>
-                {operationPhrase("Localisation physique")}
+                <span>{operationPhrase("Localisation physique")}</span>
                 <SearchableSelect
                   ariaLabel={operationPhrase("Localisation physique")}
+                  markRequired
                   value={locationId}
                   onChange={setLocationId}
                   placeholder={
@@ -173,9 +175,10 @@ export function BondForm({
                 />
               </label>
               <label>
-                {operationPhrase("Type de caution")}
+                <span>{operationPhrase("Type de caution")}</span>
                 <SearchableSelect
                   ariaLabel={operationPhrase("Type de caution")}
+                  markRequired
                   value={bondType}
                   onChange={(value) => setBondType(value as BondType)}
                   placeholder={operationPhrase("Sélectionner un type")}
@@ -196,8 +199,9 @@ export function BondForm({
             </h3>
             <div className="insurance-form-grid bond-payment-grid">
               <label>
-                {operationPhrase("Montant")}
+                <span>{operationPhrase("Montant")}</span>
                 <input
+                  data-required
                   inputMode="numeric"
                   value={Number(amount || 0).toLocaleString("fr-FR")}
                   onChange={(event) =>
@@ -206,9 +210,10 @@ export function BondForm({
                 />
               </label>
               <label>
-                {operationPhrase("Devise")}
+                <span>{operationPhrase("Devise")}</span>
                 <SearchableSelect
                   ariaLabel={operationPhrase("Devise")}
+                  markRequired
                   value={currency}
                   onChange={setCurrency}
                   placeholder={operationPhrase("Sélectionner une devise")}

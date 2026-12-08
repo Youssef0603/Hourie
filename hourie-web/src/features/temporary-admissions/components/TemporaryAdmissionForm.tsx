@@ -140,7 +140,7 @@ export function TemporaryAdmissionForm({
             </h3>
             <div className="insurance-form-grid">
               <label>
-                {operationPhrase("Référence douane")}
+                <span>{operationPhrase("Référence douane")}</span>
                 <input
                   required
                   name="customs_reference"
@@ -170,7 +170,7 @@ export function TemporaryAdmissionForm({
           <section>
             <h3>
               <ActionIcon name="specifications" />
-              {operationPhrase("Équipements couverts")}
+              <span className="required-heading">{operationPhrase("Équipements couverts")}</span>
             </h3>
             <div className="insurance-covered-equipment">
               <SearchableMultiSelect

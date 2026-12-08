@@ -55,6 +55,7 @@ export function PasswordChangeForm({ onChanged }: PasswordChangeFormProps) {
         <input
           id="current-password"
           type="password"
+          data-required
           autoComplete="current-password"
           autoFocus
           value={currentPassword}
@@ -70,6 +71,7 @@ export function PasswordChangeForm({ onChanged }: PasswordChangeFormProps) {
         <input
           id="new-password"
           type="password"
+          data-required
           autoComplete="new-password"
           value={password}
           onChange={(event) => setPassword(event.target.value)}
@@ -84,6 +86,7 @@ export function PasswordChangeForm({ onChanged }: PasswordChangeFormProps) {
         <input
           id="password-confirmation"
           type="password"
+          data-required
           autoComplete="new-password"
           value={confirmation}
           onChange={(event) => setConfirmation(event.target.value)}

@@ -86,7 +86,7 @@ export function RenewBondDialog({
           </div>
         )}
         <label className="renewal-date">
-          {operationPhrase("Nouvelle date d’expiration")}
+          <span>{operationPhrase("Nouvelle date d’expiration")}</span>
           <input
             required
             type="date"
@@ -97,7 +97,7 @@ export function RenewBondDialog({
           />
         </label>
         <label className="renewal-date">
-          {`${operationPhrase("Montant")} (${bond.currency})`}
+          <span>{`${operationPhrase("Montant")} (${bond.currency})`}</span>
           <input
             required
             inputMode="numeric"

@@ -93,17 +93,17 @@ export function BreakdownDetails({
           {step === 'repair' && (
             <form className="breakdown-step" onSubmit={(event) => { event.preventDefault(); void run(() => repairBreakdown(breakdown.id, { repaired_on: repairedOn, repairer_employee_id: external ? '' : repairerId, repairer_name: external ? repairerName.trim() : '', intervention_type: type, repair_description: work.trim(), cost, meter_reading: meter }, photos)) }}>
               <div className="maintenance-form-grid">
-                <label><span>{t('Réparée le')} <em>*</em></span><input required type="date" min={breakdown.reported_on} max={today()} value={repairedOn} onChange={(event) => setRepairedOn(event.target.value)} /></label>
-                <label><span>{fr.maintenance.interventionType} <em>*</em></span><SearchableSelect required ariaLabel={fr.maintenance.interventionType} value={type} onChange={setType} placeholder={fr.common.toComplete}
+                <label><span>{t('Réparée le')}</span><input required type="date" min={breakdown.reported_on} max={today()} value={repairedOn} onChange={(event) => setRepairedOn(event.target.value)} /></label>
+                <label><span>{fr.maintenance.interventionType}</span><SearchableSelect required ariaLabel={fr.maintenance.interventionType} value={type} onChange={setType} placeholder={fr.common.toComplete}
                   options={catalogOptions(catalogs, 'maintenance_type').map((option) => ({ value: option.code, label: catalogLabel(catalogs, 'maintenance_type', option.code) }))} /></label>
                 <div className="maintenance-technician field-wide"><span>{t('Réparée par')} *</span><div className="maintenance-technician-mode">
                   <button type="button" className={external ? '' : 'active'} onClick={() => setExternal(false)}>{fr.maintenance.internalTechnician}</button>
                   <button type="button" className={external ? 'active' : ''} onClick={() => setExternal(true)}>{fr.maintenance.externalTechnician}</button>
                 </div></div>
                 {external
-                  ? <label className="field-wide"><span>{fr.maintenance.technicianName} <em>*</em></span><input required maxLength={255} value={repairerName} onChange={(event) => setRepairerName(event.target.value)} /></label>
-                  : <label className="field-wide"><span>{fr.maintenance.linkedTechnician} <em>*</em></span><SearchableSelect required ariaLabel={fr.maintenance.linkedTechnician} value={repairerId} onChange={setRepairerId} placeholder={fr.common.toComplete} options={employees.map((employee) => ({ value: String(employee.id), label: employee.name }))} /></label>}
-                <label className="field-wide"><span>{t('Ce qui a été fait')} <em>*</em></span><textarea required maxLength={2000} rows={3} value={work} onChange={(event) => setWork(event.target.value)} /></label>
+                  ? <label className="field-wide"><span>{fr.maintenance.technicianName}</span><input required maxLength={255} value={repairerName} onChange={(event) => setRepairerName(event.target.value)} /></label>
+                  : <label className="field-wide"><span>{fr.maintenance.linkedTechnician}</span><SearchableSelect required ariaLabel={fr.maintenance.linkedTechnician} value={repairerId} onChange={setRepairerId} placeholder={fr.common.toComplete} options={employees.map((employee) => ({ value: String(employee.id), label: employee.name }))} /></label>}
+                <label className="field-wide"><span>{t('Ce qui a été fait')}</span><textarea required maxLength={2000} rows={3} value={work} onChange={(event) => setWork(event.target.value)} /></label>
                 <label><span>{fr.maintenance.cost} (FCFA)</span><input type="number" min="0" step="0.01" value={cost} onChange={(event) => setCost(event.target.value)} /></label>
                 {breakdown.meter_unit && <label><span>{breakdown.meter_unit === 'km' ? t('Kilométrage (km)') : t('Compteur horaire (h)')}</span><input type="number" min="0" step="0.01" value={meter} onChange={(event) => setMeter(event.target.value)} /></label>}
                 <PhotoInput photos={photos} onChange={setPhotos} />

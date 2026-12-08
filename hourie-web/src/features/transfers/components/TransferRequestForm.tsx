@@ -55,9 +55,10 @@ export function TransferRequestForm({
         {error && <div className="form-alert" role="alert">{error}</div>}
         <div className="maintenance-form-grid">
           <label className="field-wide">
-            <span>{t('Qui demande ?')} <em>*</em></span>
+            <span>{t('Qui demande ?')}</span>
             <SearchableSelect
               ariaLabel={t('Qui demande ?')}
+              markRequired
               value={requesterId}
               onChange={(value) => { setRequesterId(value); if (value) setRequesterName('') }}
               placeholder={t('Choisir une personne, ou taper un nom ci-dessous')}
@@ -71,7 +72,7 @@ export function TransferRequestForm({
             </label>
           )}
           <label>
-            <span>{t('Chantier qui demande')} <em>*</em></span>
+            <span>{t('Chantier qui demande')}</span>
             <SearchableSelect
               required
               ariaLabel={t('Chantier qui demande')}
@@ -82,7 +83,7 @@ export function TransferRequestForm({
             />
           </label>
           <label>
-            <span>{t('Type de matériel')} <em>*</em></span>
+            <span>{t('Type de matériel')}</span>
             <SearchableSelect
               required
               ariaLabel={t('Type de matériel')}

@@ -70,9 +70,9 @@ export function OpeningForm({ subcontract, onClose, onSaved }: {
         <div className="asset-form-layout">
           <InventoryFormSection title={operationPhrase("Dernière situation papier")} icon="identification">
             <div className="maintenance-form-grid asset-form-grid-2">
-              <label><span>{operationPhrase("Numéro de la dernière situation *")}</span><input required type="number" min="1" max="999" step="1" placeholder={operationPhrase("Ex. 4")} value={form.last_sequence} onChange={(event) => update("last_sequence", event.target.value)} /></label>
-              <label><span>{operationPhrase("Date de cette situation *")}</span><input required type="date" max={today} value={form.valuation_date} onChange={(event) => update("valuation_date", event.target.value)} /></label>
-              <label><span>{operationPhrase("Travaux exécutés jusqu’au *")}</span><input required type="date" max={today} value={form.period_end} onChange={(event) => update("period_end", event.target.value)} /></label>
+              <label><span>{operationPhrase("Numéro de la dernière situation")}</span><input required type="number" min="1" max="999" step="1" placeholder={operationPhrase("Ex. 4")} value={form.last_sequence} onChange={(event) => update("last_sequence", event.target.value)} /></label>
+              <label><span>{operationPhrase("Date de cette situation")}</span><input required type="date" max={today} value={form.valuation_date} onChange={(event) => update("valuation_date", event.target.value)} /></label>
+              <label><span>{operationPhrase("Travaux exécutés jusqu’au")}</span><input required type="date" max={today} value={form.period_end} onChange={(event) => update("period_end", event.target.value)} /></label>
               <label><span>{operationPhrase("Part payée en espèces (%)")}</span><input required type="number" min="0" max="100" step="0.01" value={form.cash_percent} onChange={(event) => update("cash_percent", event.target.value)} /></label>
             </div>
             {form.last_sequence && <p className="sc-hint">{localized(`La prochaine situation saisie dans Hourie sera la n° ${Number(form.last_sequence) + 1}.`, `سيكون الكشف التالي في Hourie برقم ${Number(form.last_sequence) + 1}.`)}</p>}

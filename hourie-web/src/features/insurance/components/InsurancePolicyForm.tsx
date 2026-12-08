@@ -184,9 +184,10 @@ export function InsuranceAddPanel({
             </h3>
             <div className="insurance-form-grid">
               <label>
-                {operationPhrase("Type d’assurance")}
+                <span>{operationPhrase("Type d’assurance")}</span>
                 <SearchableSelect
                   ariaLabel={operationPhrase("Type d’assurance")}
+                  markRequired
                   value={type}
                   onChange={(value) => setType(value as Kind)}
                   placeholder={operationPhrase("Sélectionner un type")}
@@ -198,7 +199,7 @@ export function InsuranceAddPanel({
                 />
               </label>
               <label>
-                {operationPhrase("N° de police")}
+                <span>{operationPhrase("N° de police")}</span>
                 <input
                   name="policy_number"
                   required

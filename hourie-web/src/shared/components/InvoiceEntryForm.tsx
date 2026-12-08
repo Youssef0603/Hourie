@@ -69,9 +69,9 @@ export function InvoiceEntryForm({ initial, amountLabel = operationPhrase("Monta
   return (
     <div className="invoice-entry">
       <div className="invoice-entry-fields">
-        <label><span>{operationPhrase("N° de facture *")}</span><input ref={numberInput} aria-invalid={missing.includes("number")} value={invoice.number} onChange={(event) => change({ number: event.target.value })} /></label>
-        <label><span>{operationPhrase("Date")}</span><input type="date" value={invoice.date} onChange={(event) => change({ date: event.target.value })} /></label>
-        <label><span>{amountLabel} *</span><AmountInput ref={amountInput} aria-invalid={missing.includes("amount")} value={invoice.amount} onChange={(amount) => change({ amount })} /></label>
+        <label><span>{operationPhrase("N° de facture")}</span><input data-required ref={numberInput} aria-invalid={missing.includes("number")} value={invoice.number} onChange={(event) => change({ number: event.target.value })} /></label>
+        <label><span>{operationPhrase("Date")}</span><input data-required type="date" value={invoice.date} onChange={(event) => change({ date: event.target.value })} /></label>
+        <label><span>{amountLabel}</span><AmountInput data-required ref={amountInput} aria-invalid={missing.includes("amount")} value={invoice.amount} onChange={(amount) => change({ amount })} /></label>
       </div>
       {invoice.file ? (
         <div className="pending-file">

@@ -443,7 +443,11 @@ html :is(.workspace-shell, .modal-backdrop, .login-page) button:disabled {
   border-top-color: white;
 }
 
-html :is(.workspace-shell, .modal-backdrop) label:has(> input:required, > select:required) > span::after {
+/* The one place that draws the * of a required field. Forms only need `required`,
+   or `data-required` when the value is checked on save instead. */
+label:has(:is(input, select, textarea):is(:required, [data-required])) > span:first-of-type::after,
+label:has(+ input:is(:required, [data-required]))::after,
+.required-heading::after {
   content: ' *';
   color: var(--color-primary);
 }

@@ -242,13 +242,13 @@ export function FuelSection({
             <button type="button" onClick={closeForm} aria-label={fr.common.close}><ActionIcon name="close" /></button>
           </div>
           <div className="maintenance-form-grid">
-            <label><span>{t('Date')} <em>*</em></span><input required type="date" max={today()} value={form.filled_on} onChange={(event) => update('filled_on', event.target.value)} /></label>
+            <label><span>{t('Date')}</span><input required type="date" max={today()} value={form.filled_on} onChange={(event) => update('filled_on', event.target.value)} /></label>
             <label>
-              <span>{unit === 'km' ? t('Compteur (km)') : t('Compteur horaire (h)')} <em>*</em></span>
+              <span>{unit === 'km' ? t('Compteur (km)') : t('Compteur horaire (h)')}</span>
               <input required min="0" step="0.01" type="number" inputMode="decimal" value={form.meter_reading} onChange={(event) => update('meter_reading', event.target.value)} />
               {!editingId && previousReading !== null && <small className="fuel-hint">{t('Dernier relevé')} : {counter(previousReading, unit)}</small>}
             </label>
-            <label><span>{t('Litres')} <em>*</em></span><input required min="0.01" step="0.01" type="number" inputMode="decimal" value={form.litres} onChange={(event) => update('litres', event.target.value)} /></label>
+            <label><span>{t('Litres')}</span><input required min="0.01" step="0.01" type="number" inputMode="decimal" value={form.litres} onChange={(event) => update('litres', event.target.value)} /></label>
             <label>
               <span>{t('Prix du litre (FCFA)')}</span>
               <input min="0" step="0.01" type="number" inputMode="decimal" value={form.unit_price} onChange={(event) => update('unit_price', event.target.value)} />
