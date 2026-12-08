@@ -4975,6 +4975,10 @@ html[dir="rtl"] .maintenance-form-grid select {
   .searchable-select-options {
     font-size: 0.8125rem !important;
   }
+
+  :is(.detail-panel, .filter-drawer, .modal-panel) :is(input, select, textarea) {
+    font-weight: 400 !important;
+  }
 }
 
 .account-dropdown {

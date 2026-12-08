@@ -447,3 +447,23 @@ html :is(.workspace-shell, .modal-backdrop) label:has(> input:required, > select
   content: ' *';
   color: var(--color-primary);
 }
+
+/* iPhone draws date fields its own way: taller, centred and wider than their
+   column. Make them sit like any other field, everywhere in the app. */
+@supports (-webkit-touch-callout: none) {
+  input:is([type='date'], [type='datetime-local'], [type='month'], [type='time']) {
+    -webkit-appearance: none;
+    appearance: none;
+    display: block;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    height: var(--control-height);
+  }
+
+  input::-webkit-date-and-time-value {
+    min-height: 1.4em;
+    margin: 0;
+    text-align: start;
+  }
+}
