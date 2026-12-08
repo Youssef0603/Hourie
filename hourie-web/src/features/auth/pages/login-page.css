@@ -112,7 +112,14 @@
 .login-language-switch {
   position: absolute;
   top: 1.25rem;
-  inset-inline-end: 1.25rem;
+  right: 1.25rem;
+}
+
+/* The switch is always left-to-right inside, so the page direction has to move
+   it: in Arabic the logo takes the right corner on phones. */
+html[dir='rtl'] .login-language-switch {
+  right: auto;
+  left: 1.25rem;
 }
 
 .mobile-brand {
